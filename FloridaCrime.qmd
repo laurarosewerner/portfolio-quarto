@@ -1,0 +1,191 @@
+---
+title: "FloridaCrime"
+---
+
+## Introduction
+
+This chapter analyzes data from Florida counties to examine which factors—income, education, and urban environment—best predict county-level crime rates. Using descriptive statistics, visualizations, correlations, and regression models, I evaluate whether urban population, income, and high school graduation rates are associated with crime.
+
+::: callout-note
+This analysis focuses on relationships (correlations and regression). These results can suggest patterns, but they do not prove causation.
+:::
+
+```{r}
+#| label: setup-libraries
+#| include: false
+
+library(tidyverse)
+library(readxl)
+library(psych)
+library(ggcorrplot)
+library(knitr)
+library(kableExtra)
+```
+
+## Data Import and Cleaning
+
+```{r}
+#| label: load-and-clean-data
+#| message: false
+#| warning: false
+
+data <- read_excel("FloridaCountyCrimeRates.xlsx")
+
+data <- data %>%
+  rename(
+    County = County,
+    Crime = C,
+    Income = I,
+    HighSchoolGrad = HS,
+    UrbanPop = U
+  )
+
+data$County <- str_to_title(tolower(data$County))
+
+```
+
+```{r}
+#| label: tbl-data-preview
+#| tbl-cap: "Preview of the Florida county dataset."
+
+head(data) %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+## Descriptive Statistics
+
+```{r}
+#| label: tbl-descriptives
+#| tbl-cap: "Descriptive statistics for Crime, Income, High School Graduation, and Urban Population."
+
+psych::describe(data[, c("Crime", "Income", "HighSchoolGrad", "UrbanPop")]) %>%
+  as.data.frame() %>%
+  tibble::rownames_to_column(var = "Variable") %>%
+  knitr::kable(digits = 2) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+## Visualization
+
+```{r}
+#| label: fig-income-crime-scatter
+#| fig-cap: "Scatterplot of Income versus Crime with a fitted regression line. This evaluates whether counties with higher income tend to have higher or lower crime rates."
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(data, aes(x = Income, y = Crime)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE) +
+  theme_minimal() +
+  labs(
+    title = "Income vs Crime (Florida Counties)",
+    x = "Income",
+    y = "Crime"
+  )
+
+```
+
+```{r}
+#| label: fig-crime-histogram
+#| fig-cap: "Histogram of county-level crime rates in Florida."
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(data, aes(x = Crime)) +
+  geom_histogram(bins = 20, fill = "skyblue", color = "white") +
+  theme_minimal() +
+  labs(
+    title = "Distribution of Crime Rates (Florida Counties)",
+    x = "Crime",
+    y = "Number of Counties"
+  )
+
+```
+
+The scatterplot suggests a positive relationship between income and crime, meaning counties with higher income may also show somewhat higher crime rates. The histogram indicates that most counties cluster around moderate crime rates, with a smaller number of counties showing higher levels.
+
+::: callout-tip
+A positive relationship between income and crime can occur if higher-income counties are also more urban. Urbanization can act as a confounding variable, which is why multiple regression is useful.
+:::
+
+## Correlation Matrix
+
+```{r}
+#| label: fig-correlation-matrix
+#| fig-cap: "Correlation matrix for Crime, Income, High School Graduation, and Urban Population."
+#| fig-width: 6
+#| fig-height: 4
+cor_matrix <- cor(
+  data[, c("Crime", "Income", "HighSchoolGrad", "UrbanPop")],
+  use = "pairwise.complete.obs"
+)
+
+ggcorrplot::ggcorrplot(cor_matrix, lab = TRUE, title = "Correlation Matrix")
+
+```
+
+## Regression Models
+
+```{r}
+#| label: fit-models
+#| include: false
+m1 <- lm(Crime ~ Income, data = data)
+m2 <- lm(Crime ~ Income + HighSchoolGrad + UrbanPop, data = data)
+
+
+```
+
+```{r}
+#| label: tbl-model-income-only
+#| tbl-cap: "Regression model predicting Crime from Income."
+broom::tidy(m1) %>%
+  knitr::kable(digits = 3) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: tbl-model-multiple
+#| tbl-cap: "Multiple regression predicting Crime from Income, High School Graduation, and Urban Population."
+broom::tidy(m2) %>%
+  knitr::kable(digits = 3) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: tbl-model-fit
+#| tbl-cap: "Model fit statistics for the two regression models."
+bind_rows(
+  broom::glance(m1) %>% mutate(Model = "Income only"),
+  broom::glance(m2) %>% mutate(Model = "Multiple regression")
+) %>%
+  select(Model, r.squared, adj.r.squared, AIC, BIC, sigma) %>%
+  knitr::kable(digits = 3) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: tbl-aic-compare
+#| tbl-cap: "AIC comparison of the simple (Income only) vs. multiple regression model."
+AIC(m1, m2) %>%
+  as.data.frame() %>%
+  tibble::rownames_to_column(var = "Model") %>%
+  knitr::kable(digits = 2) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+
+## Conclusion
+The correlation matrix suggests crime is most strongly associated with urban population. Income and high school graduation also show associations with crime, but these relationships should be interpreted cautiously because they may reflect differences between urban and rural counties. In the multiple regression model, urban population remains the strongest predictor after accounting for income and education.
+
+## Memo to the Chief of the Florida Police Department
+
+Based on this analysis, the multiple regression model provides the best prediction of Florida’s county-level crime rates. The results suggest that urbanization is the strongest and most consistent predictor of crime, meaning that counties with larger urban populations tend to experience higher crime rates. To reduce crime statewide, the Florida Police Department should prioritize resources and targeted interventions in highly urbanized counties.
+
+Before implementing solutions, it would be valuable to identify which types of crimes are most common in high-crime urban areas. If crime is primarily driven by theft, vandalism, or assault, increasing patrol coverage and visible deterrence may help. However, if a substantial portion is linked to substance use, domestic violence, or mental health crises, then expanding partnerships with social services—such as mental health professionals and social workers—may be equally important. A balanced approach combining enforcement with prevention and community support is likely to be most effective in reducing crime in Florida’s urban counties.

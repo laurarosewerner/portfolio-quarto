@@ -1,0 +1,252 @@
+---
+title: "LawFirm"
+---
+
+Introduction
+
+In this analysis of NYC parking and speed camera violations, we address three key questions relevant to a law firm interested in helping drivers contest tickets:
+
+1.  Do certain agencies issue higher payment amounts?
+2.  Do drivers from different states (NY, NJ, CT) pay more?
+3.  Do certain counties tend to have higher payment amounts?
+
+This chapter uses API-based data collection, data cleaning and recoding, exploratory visualization, descriptive statistics, and one-way ANOVA to compare payment amounts across groups.
+
+::: callout-note
+This chapter pulls data directly from NYC Open Data via API. Because this is a live dataset, results may change slightly over time as new violations are recorded.
+:::
+
+**Dataset:** NYC Parking Camera Violations (NYC Open Data)\
+https://data.cityofnewyork.us/resource/nc67-uf89.json
+
+```{r}
+#| label: setup-libraries
+library(tidyverse)
+library(httr)
+library(jsonlite)
+library(mosaic)
+library(knitr)
+library(kableExtra)
+```
+
+```{r}
+#| label: data-query-and-clean
+#| message: false
+#| warning: false
+
+endpoint <- "https://data.cityofnewyork.us/resource/nc67-uf89.json"
+resp <- httr::GET(endpoint, query = list("$limit" = 99999))
+camera <- jsonlite::fromJSON(httr::content(resp, as = "text"), flatten = TRUE)
+
+num_vars <- c(
+  "fine_amount", "interest_amount", "reduction_amount",
+  "payment_amount", "amount_due", "penalty_amount"
+)
+
+camera[num_vars] <- lapply(camera[num_vars], as.numeric)
+
+camera <- camera %>%
+  mutate(county = dplyr::recode(
+    county,
+    "K" = "Kings County",
+    "Q" = "Queens County",
+    "B" = "Bronx",
+    "M" = "Manhattan",
+    "R" = "Richmond"
+  )) %>%
+  mutate(
+    agency = factor(issuing_agency),
+    plate_state = factor(state),
+    county = factor(county)
+  )
+
+```
+
+## 1. Do certain agencies issue higher payments?
+
+::: callout-tip
+Some agencies appear far less often than others. When group sizes differ, medians/IQR and outliers are especially useful for interpretation.
+:::
+
+```{r}
+#| label: agency-filter
+camera_agency <- camera %>%
+  filter(!is.na(payment_amount), !is.na(agency))
+```
+
+```{r}
+#| label: fig-agency-boxplot
+#| fig-cap: "Boxplots of payment amounts by issuing agency for NYC parking/speed camera violations."
+#| fig-width: 7
+#| fig-height: 5
+
+ggplot(camera_agency, aes(x = agency, y = payment_amount)) +
+  geom_boxplot() +
+  coord_flip() +
+  theme_minimal() +
+  labs(
+    title = "Payment Amounts by Agency",
+    x = "Issuing Agency",
+    y = "Payment Amount ($)"
+  )
+```
+
+Agencies like Parks, Sanitation, and Business Services show smaller distributions, indicating that the payments they issue are generally lower and less variable. Traffic agencies, the Housing Authority, and the Police Department show higher typical payments and more extreme high outliers (over \$300), indicating high-cost violations.
+
+```{r}
+#| label: tbl-agency-desc
+#| tbl-cap: "Descriptive statistics for payment amounts by issuing agency."
+
+mosaic::favstats(payment_amount ~ agency, data = camera_agency) %>%
+  arrange(desc(mean)) %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+Several agencies appear to have set fees with little variance. Police and Fire fall in the mid-range, while Traffic shows some of the largest maximum payment amounts.
+
+## 1.3 One-way ANOVA
+
+```{r}
+#| label: agency-anova
+agency_model <- aov(payment_amount ~ agency, data = camera_agency)
+summary(agency_model)
+
+```
+
+The ANOVA output indicates a statistically significant effect of issuing agency on payment amount (p \< .001), meaning average payment amounts differ across agencies.
+
+```{r}
+#| label: agency-pre
+y <- camera_agency$payment_amount
+ss_total <- sum((y - mean(y))^2)
+
+ss_between <- anova(agency_model)["agency", "Sum Sq"]
+pre_agency <- ss_between / ss_total
+round(pre_agency, 3)
+```
+
+## 2. Do drivers from different states (NY, NJ, CT) pay more?
+
+```{r}
+#| label: state-filter
+camera_states <- camera %>%
+  filter(
+    plate_state %in% c("NY", "NJ", "CT"),
+    !is.na(payment_amount)
+  )
+```
+
+```{r}
+#| label: fig-state-boxplot
+#| fig-cap: "Boxplots of payment amounts by driver state (NY, NJ, CT)."
+
+ggplot(camera_states, aes(x = plate_state, y = payment_amount)) +
+  geom_boxplot() +
+  coord_flip() +
+  theme_minimal() +
+  labs(
+    title = "Payment Amounts by Driver State (NY, NJ, CT)",
+    x = "Plate State",
+    y = "Payment Amount ($)"
+  )
+```
+
+Although median payments are similar across the three states, New York shows more extreme high payment outliers. Connecticut appears to have lower overall payment amounts, with New Jersey in between.
+
+```{r}
+#| label: tbl-state-desc
+#| tbl-cap: "Descriptive statistics for payment amounts by driver state (NY, NJ, CT)."
+
+mosaic::favstats(payment_amount ~ plate_state, data = camera_states) %>%
+  arrange(desc(mean)) %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+### One-Way Anova
+
+```{r}
+#| label: state-anova
+state_model <- aov(payment_amount ~ plate_state, data = camera_states)
+summary(state_model)
+
+```
+
+```{r}
+#| label: state-pre
+y <- camera_states$payment_amount
+ss_total <- sum((y - mean(y))^2)
+
+ss_between <- anova(state_model)["plate_state", "Sum Sq"]
+pre_state <- ss_between / ss_total
+round(pre_state, 3)
+```
+
+::: callout-important
+PRE values help interpret practical importance: even statistically significant differences can explain only a small share of overall variability.
+:::
+
+## 3. Do certain counties tend to have higher payment amounts?
+
+```{r}
+#| label: county-filter
+camera_county <- camera %>%
+  filter(!is.na(payment_amount), !is.na(county))
+
+```
+
+```{r}
+#| label: fig-county-boxplot
+#| fig-cap: "Boxplots of payment amounts by county."
+#| fig-width: 7
+#| fig-height: 5
+
+ggplot(camera_county, aes(x = county, y = payment_amount)) +
+  geom_boxplot() +
+  coord_flip() +
+  theme_minimal() +
+  labs(
+    title = "Payment Amounts by County",
+    x = "County",
+    y = "Payment Amount ($)"
+  )
+```
+
+Most counties have medians between about \$50–\$100, but outliers are high across the board. Differences between counties appear modest compared to the overall spread.
+
+```{r}
+#| label: tbl-county-desc
+#| tbl-cap: "Descriptive statistics for payment amounts by county."
+
+mosaic::favstats(payment_amount ~ county, data = camera_county) %>%
+  arrange(desc(mean)) %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+Overall, payment amounts are similar across counties, with Manhattan showing slightly higher typical payments and high-value outliers.
+
+### One-way ANOVA
+
+```{r}
+#| label: county-anova
+county_model <- aov(payment_amount ~ county, data = camera_county)
+summary(county_model)
+```
+
+```{r}
+#| label: county-pre
+y_county <- camera_county$payment_amount
+ss_total_county <- sum((y_county - mean(y_county))^2)
+ss_between_county <- anova(county_model)["county", "Sum Sq"]
+pre_county <- ss_between_county / ss_total_county
+round(pre_county, 3)
+```
+
+## Conclusion
+
+Based on these results, the law firm should prioritize outreach to New York drivers and to violations issued by higher-cost agencies (especially Traffic and Police-related agencies), since these show higher typical payments and more extreme outliers. County differences are statistically detectable but appear modest in practical terms compared to the overall variation in payment amounts.

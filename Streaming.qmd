@@ -1,0 +1,229 @@
+---
+title: "Streaming"
+---
+
+## Introduction
+
+This chapter examines whether age is related to preferred streaming platforms (Netflix, Hulu, Disney, and Amazon) using a sample of 300 participants (N = 300). A Chi-Square test of independence was conducted, followed by residual analysis and cell contribution breakdowns using a heatmap. Cramer’s V was calculated as an effect size to evaluate the strength of association. The goal is to determine whether age groups show meaningful differences in platform preference that could inform marketing and content strategy.
+
+::: callout-note
+Chi-Square tests examine whether two categorical variables are associated. Even when results are not statistically significant, examining residuals and effect sizes can reveal meaningful practical patterns.
+:::
+
+```{r}
+#| label: setup-libraries
+#| include: false
+
+library(tidyverse)
+library(readxl)
+library(skimr)
+library(ggthemes)
+library(pheatmap)
+library(DescTools)
+library(knitr)
+library(kableExtra)
+```
+## Data Import and Overview
+```{r}
+#| label: load-streaming-data
+streaming_data <- readxl::read_xlsx("StreamingServicesandAge.xlsx")
+
+
+```
+
+```{r}
+#| label: tbl-streaming-skim
+#| tbl-cap: "Summary of the streaming dataset variables."
+skimr::skim(streaming_data) %>%
+  as.data.frame() %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+- The dataset contains 300 rows and 2 variables: AgeCat and Platform.
+
+## Frequency Tables
+```{r}
+#| label: tbl-age-counts
+#| tbl-cap: "Frequency of participants by age category."
+
+count_age_cat <- table(streaming_data$AgeCat)
+
+count_age_cat %>%
+  as.data.frame() %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: tbl-platform-counts
+#| tbl-cap: "Frequency of preferred streaming platforms."
+
+count_platform <- table(streaming_data$Platform)
+
+count_platform %>%
+  as.data.frame() %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: tbl-contingency-table
+#| tbl-cap: "Contingency table of Age Category by Streaming Platform."
+
+contingency_table <- table(streaming_data$AgeCat, streaming_data$Platform)
+
+contingency_table %>%
+  as.data.frame.matrix() %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+## Visualizations
+```{r}
+#| label: fig-stacked-bar
+#| fig-cap: "Proportional stacked bar chart showing streaming platform preferences across age groups."
+
+ggplot(streaming_data, aes(x = Platform, fill = AgeCat)) +
+  geom_bar(position = "fill") +
+  labs(
+    title = "Streaming Platform Preference Proportion",
+    y = "Proportion",
+    x = "Streaming Platform"
+  ) +
+  theme_solarized_2()
+
+```
+
+```{r}
+#| label: fig-clustered-bar
+#| fig-cap: "Clustered bar chart showing number of respondents in each age group by platform."
+
+ggplot(streaming_data, aes(Platform, fill = AgeCat)) +
+  geom_bar(position = "dodge") +
+  geom_text(
+    stat = "count",
+    aes(label = after_stat(count)),
+    position = position_dodge(width = 0.8),
+    vjust = -0.2,
+    size = 3
+  ) +
+  labs(
+    title = "Streaming Platform Preference by Age",
+    x = "Streaming Platform",
+    y = "Number of People"
+  ) +
+  theme_solarized_2()
+
+```
+## Chi-Square Test of Independence
+```{r}
+#| label: chi-square-test
+chi_square_test <- chisq.test(contingency_table)
+
+```
+
+```{r}
+#| label: tbl-chi-square-results
+#| tbl-cap: "Chi-square test results for Age Category by Streaming Platform."
+data.frame(
+  statistic = unname(chi_square_test$statistic),
+  df        = unname(chi_square_test$parameter),
+  p_value   = unname(chi_square_test$p.value)
+) %>%
+  knitr::kable(digits = 3) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+## Interpretation
+The Chi-Square test of independence indicated that the association between age group and streaming platform preference was not statistically significant, χ²(8, N = 300) = 68.04, p = .12. However, examination of standardized residuals and cell contributions suggests meaningful trends.
+
+Adults aged 41 and older showed a stronger preference for Amazon, while younger adults (18–25 and 26–40) more frequently preferred Netflix, Hulu, and Disney.
+
+Cramer’s V = 0.34 indicates a moderate association, suggesting that age-based trends may exist even though the overall test did not reach statistical significance.
+
+## Residual Analysis
+```{r}
+#| label: tbl-observed
+#| tbl-cap: "Observed counts for Age Category by Platform."
+as.data.frame.matrix(chi_square_test$observed) %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: tbl-expected
+#| tbl-cap: "Expected counts under independence."
+as.data.frame.matrix(chi_square_test$expected) %>%
+  knitr::kable(digits = 2) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+```
+
+```{r}
+#| label: tbl-residuals
+#| tbl-cap: "Standardized residuals for each Age Category × Platform cell."
+as.data.frame.matrix(chi_square_test$residuals) %>%
+  knitr::kable(digits = 2) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+```
+
+
+The residual analysis suggests that younger age groups (18–25 and 26–40) were less likely than expected to prefer Amazon, while adults 41+ were more likely than expected to select Amazon. Netflix and Hulu were more frequently preferred by younger groups and less frequently preferred by older adults.
+
+## Cell Contribution Analysis 
+```{r}
+#| label: tbl-cell-contributions
+#| tbl-cap: "Cell-by-cell contributions to the Chi-square statistic."
+cell_contributions <- ((chi_square_test$observed - chi_square_test$expected)^2) /
+  chi_square_test$expected
+
+as.data.frame.matrix(cell_contributions) %>%
+  knitr::kable(digits = 2) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+
+```
+
+```{r}
+#| label: tbl-percent-contributions
+#| tbl-cap: "Percent contribution of each cell to the total Chi-square statistic."
+percent_contributions <- cell_contributions / unname(chi_square_test$statistic) * 100
+
+as.data.frame.matrix(percent_contributions) %>%
+  knitr::kable(digits = 2) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: fig-heatmap
+#| fig-cap: "Heatmap showing percentage contribution of each age-by-platform cell to the overall Chi-Square statistic."
+pheatmap(
+  percent_contributions,
+  display_numbers = TRUE,
+  cluster_rows = FALSE,
+  cluster_cols = FALSE,
+  main = "% Contribution to Chi-Square Statistic"
+)
+
+```
+The heatmap shows that the largest contributions to the Chi-Square statistic come from the 41+ age group selecting Amazon, and younger age groups selecting Netflix and Hulu.
+
+## Effect Size
+```{r}
+#| label: tbl-cramers-v
+#| tbl-cap: "Cramer's V effect size for the association between age category and platform."
+data.frame(
+  cramers_v = DescTools::CramerV(contingency_table)
+) %>%
+  knitr::kable(digits = 3) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+```
+Cramer’s V indicates a moderate association between age group and streaming platform preference.
+
+## Conclusion
+Although the Chi-Square test was not statistically significant, the residuals, cell contributions, and Cramer’s V suggest meaningful age-based trends in streaming preferences. Older adults (41+) tend to prefer Amazon, while younger adults favor Netflix, Hulu, and Disney. These patterns may provide useful insights for targeted marketing and content development strategies.

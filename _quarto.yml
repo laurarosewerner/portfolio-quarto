@@ -1,0 +1,31 @@
+project:
+  type: book
+
+book:
+  title: "Data Analysis Portfolio"
+  author: "Laura Werner"
+  date: "2/15/2026"
+  chapters:
+    - index.qmd
+    - intro.qmd
+    - NYPD.qmd
+    - Lawfirm.qmd
+    - Sleep_and_Exercise_Analysis.qmd
+    - Basketball.qmd
+    - FloridaCrime.qmd
+    - Streaming.qmd
+    - WagePredictors.qmd
+    - 311.qmd
+
+
+bibliography: references.bib
+
+format:
+  html:
+    theme:
+      - cosmo
+      - brand
+
+
+editor: visual
+

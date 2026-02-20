@@ -1,0 +1,250 @@
+---
+title: "Sleep_and_Exercise_Analysis"
+---
+
+## Introduction
+
+This chapter analyzes a dataset examining whether different exercise routines are associated with improvements in sleep. Using data cleaning, merging, descriptive statistics, visualizations, t-tests, and one-way ANOVA with post-hoc comparisons, I evaluate changes in sleep duration (post–pre) and sleep efficiency across exercise groups.
+
+::: callout-note
+This analysis demonstrates a complete reproducible workflow, including importing messy real-world data, cleaning variables, visualizing patterns, and performing statistical inference.
+:::
+
+```{r}
+#| label: setup-libraries
+#| include: false
+
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(stringr)
+library(knitr)
+library(kableExtra)
+library(effectsize)
+
+```
+
+```{r}
+#| label: load-data
+#| message: false
+#| warning: false
+file_path <- "C:/Users/laura/OneDrive/Desktop/portfolio-quarto/midterm_sleep_exercise.xlsx"
+
+participant_info <- readxl::read_xlsx(file_path, sheet = "participant_info_midterm")
+sleep_data       <- readxl::read_xlsx(file_path, sheet = "sleep_data_midterm")
+
+participant_info <- janitor::clean_names(participant_info)
+sleep_data       <- janitor::clean_names(sleep_data)
+
+
+```
+
+## Data Cleaning and Preparation
+
+```{r}
+#| label: merge-and-clean-data
+
+merged_data <- left_join(participant_info, sleep_data, by = "id") %>%
+  mutate(
+    sex = case_when(
+      tolower(sex) %in% c("female","fem","f","femalee") ~ "Female",
+      tolower(sex) %in% c("male","mal","m","malee") ~ "Male",
+      TRUE ~ NA_character_
+    ),
+    exercise_group = case_when(
+      str_detect(tolower(exercise_group), "c\\+w|cw") ~ "C+W",
+      str_detect(tolower(exercise_group), "cardio") ~ "Cardio",
+      str_detect(tolower(exercise_group), "weights|weight") ~ "Weights",
+      str_detect(tolower(exercise_group), "none") ~ "None",
+      TRUE ~ exercise_group
+    ),
+    age = as.numeric(age),
+    pre_sleep = as.numeric(str_extract(pre_sleep, "\\d+\\.\\d+")),
+    post_sleep = as.numeric(post_sleep),
+    sleep_difference = post_sleep - pre_sleep,
+    agegroup2 = case_when(
+      age < 40 ~ "<40",
+      age >= 40 ~ ">=40",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(!is.na(sleep_difference))
+
+```
+
+```{r}
+#| label: tbl-group-counts
+#| tbl-cap: "Number of participants by exercise group, sex, and age group."
+
+list(
+  exercise_group = table(merged_data$exercise_group),
+  sex = table(merged_data$sex),
+  agegroup2 = table(merged_data$agegroup2)
+) %>%
+  knitr::kable()
+
+```
+
+## Descriptive Statistics
+
+```{r}
+#| label: tbl-overall-summary
+#| tbl-cap: "Overall descriptive statistics for sleep improvement and sleep efficiency."
+
+overall_summary <- merged_data %>%
+  summarise(
+    mean_sleep_diff = mean(sleep_difference),
+    sd_sleep_diff = sd(sleep_difference),
+    min_sleep_diff = min(sleep_difference),
+    max_sleep_diff = max(sleep_difference),
+    mean_sleep_eff = mean(sleep_efficiency),
+    sd_sleep_eff = sd(sleep_efficiency),
+    min_sleep_eff = min(sleep_efficiency),
+    max_sleep_eff = max(sleep_efficiency)
+  )
+
+knitr::kable(overall_summary, digits = 2)
+
+```
+
+```{r}
+#| label: tbl-group-summary
+#| tbl-cap: "Descriptive statistics for sleep improvement and sleep efficiency by exercise group."
+
+group_summary <- merged_data %>%
+  group_by(exercise_group) %>%
+  summarise(
+    mean_sleep_diff = mean(sleep_difference),
+    sd_sleep_diff = sd(sleep_difference),
+    mean_sleep_eff = mean(sleep_efficiency),
+    sd_sleep_eff = sd(sleep_efficiency),
+    n = n()
+  )
+
+knitr::kable(group_summary, digits = 2)
+
+```
+
+## Visualization of Sleep Outcomes
+
+```{r}
+#| label: fig-sleep-difference-boxplot
+#| fig-cap: "Boxplots of sleep improvement across exercise groups."
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(merged_data, aes(x = exercise_group, y = sleep_difference, fill = exercise_group)) +
+  geom_boxplot() +
+  labs(
+    title = "Sleep Improvement by Exercise Group",
+    x = "Exercise Group",
+    y = "Sleep Difference (Post - Pre)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+```
+
+```{r}
+#| label: fig-sleep-efficiency-boxplot
+#| fig-cap: "Sleep efficiency by exercise group."
+
+ggplot(merged_data, aes(x = exercise_group, y = sleep_efficiency, fill = exercise_group)) +
+  geom_boxplot() +
+  labs(
+    title = "Sleep Efficiency by Exercise Group",
+    x = "Exercise Group",
+    y = "Sleep Efficiency (%)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+```
+
+```{r}
+#| label: fig-sleep-relationship
+#| fig-cap: "Relationship between sleep improvement and sleep efficiency."
+
+ggplot(merged_data, aes(x = sleep_difference, y = sleep_efficiency)) +
+  geom_point(color = "blue") +
+  geom_smooth(method = "lm", se = FALSE, color = "red") +
+  labs(
+    title = "Sleep Improvement vs Sleep Efficiency",
+    x = "Sleep Difference",
+    y = "Sleep Efficiency (%)"
+  ) +
+  theme_minimal()
+
+```
+
+## Independent Sample T-Test
+
+```{r}
+#| label: sex-ttest
+
+t_sex <- t.test(
+  sleep_difference ~ sex,
+  data = merged_data %>% filter(!is.na(sex))
+)
+
+t_sex
+
+```
+
+```{r}
+#| label: age-ttest
+
+t_age <- t.test(
+  sleep_difference ~ agegroup2,
+  data = merged_data %>% filter(!is.na(agegroup2))
+)
+
+t_age
+
+```
+
+::: callout-tip
+Neither sex nor age group showed statistically significant differences in sleep improvement, suggesting exercise effects are consistent across demographic groups.
+:::
+
+## One-way ANOVA and Post-hoc Comparisons
+
+```{r}
+#| label: sleep-difference-anova
+
+anova_sleep_diff <- aov(
+  sleep_difference ~ exercise_group,
+  data = merged_data
+)
+
+summary(anova_sleep_diff)
+eta_squared(anova_sleep_diff)
+TukeyHSD(anova_sleep_diff)
+
+```
+
+```{r}
+#| label: sleep-efficiency-anova
+
+anova_sleep_eff <- aov(
+  sleep_efficiency ~ exercise_group,
+  data = merged_data
+)
+
+summary(anova_sleep_eff)
+eta_squared(anova_sleep_eff)
+TukeyHSD(anova_sleep_eff)
+
+```
+
+## Interpretation and Recommendations
+
+::: callout-important
+Exercise significantly improves both sleep duration and sleep efficiency. Cardio and combined cardio and weight training show the strongest benefits, while no exercise produces the smallest improvements.
+:::
+
+Cardio-based exercise routines produced the largest sleep improvements and efficiency gains. Individuals who did not exercise showed the smallest improvements. These findings suggest that cardio or combined cardio and strength training may be the most effective exercise strategies for improving sleep.
+
+## Reflection
+
+This analysis strengthened my ability to work with messy datasets, perform statistical analysis, and interpret results. I also improved my understanding of reproducible workflows and visualization techniques. Moving forward, I aim to continue improving my coding efficiency and statistical interpretation skills.

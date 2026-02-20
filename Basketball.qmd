@@ -1,0 +1,166 @@
+---
+title: "Basketball"
+---
+
+## Introduction
+
+This chapter explores NBA player performance using team total data from the 2024–2025 season. I create composite metrics for offense (PRA: points + rebounds + assists) and defense (STOCKS: steals + blocks), merge team-level conference information, and compare distributions across East vs. West. I use visualizations, point-biserial correlations, a correlation matrix, and partial correlation to examine relationships between age and performance metrics.
+
+::: callout-note
+This chapter demonstrates building composite metrics from raw stats, merging external lookups (conference), and using correlation-based analyses to evaluate relationships among variables.
+:::
+
+```{r}
+#| label: setup-libraries
+#| include: false
+
+library(tidyverse)
+library(readxl)
+library(ggcorrplot)
+library(ppcor)
+library(knitr)
+library(kableExtra)
+
+```
+
+## Data Loading and Feature Engenering
+
+```{r}
+#| label: load-team-data
+
+load_team_data <- function(sheet_name, file_path = "NBA_Team_Total_Data2024-2025.xlsx") {
+  df <- read_excel(file_path, sheet = sheet_name)
+
+  df <- df %>%
+    mutate(
+      Team = sheet_name,
+      Won_award = ifelse(is.na(Awards), 0, 1),
+      PRA = PTS + TRB + AST,
+      STOCKS = STL + BLK
+    )
+
+  return(df)
+}
+
+file_path <- "NBA_Team_Total_Data2024-2025.xlsx"
+team_sheets <- excel_sheets(file_path)
+
+all_teams_list <- lapply(team_sheets, load_team_data, file_path = file_path)
+nba_data <- bind_rows(all_teams_list)
+
+```
+
+```{r}
+#| label: add-conference
+
+conference_lookup <- read_excel("TeamConferences.xlsx")
+
+nba_data <- nba_data %>%
+  left_join(conference_lookup, by = "Team")
+
+nba_data <- nba_data %>%
+  mutate(Conference_binary = ifelse(.data$Conference == "East", 1L, 0L))
+
+```
+
+::: callout-tip
+Conference is coded as a binary variable (1 = East, 0 = West) to support point-biserial correlations, which are equivalent to correlations between a continuous variable and a dichotomous group variable.
+:::
+
+## Visualizing Performance by Conference
+
+```{r}
+#| label: fig-pra-stocks-scatter
+#| fig-cap: "Scatterplot of offensive output (PRA) versus defensive output (STOCKS), colored by conference (East vs West)."
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(nba_data, aes(x = PRA, y = STOCKS, color = factor(Conference_binary))) +
+  geom_point(size = 3, alpha = 0.7) +
+  labs(
+    color = "Conference (1 = East, 0 = West)",
+    x = "PRA (Points + Rebounds + Assists)",
+    y = "STOCKS (Steals + Blocks)",
+    title = "Offensive vs Defensive Performance by Conference"
+  ) +
+  theme_minimal()
+
+```
+
+```{r}
+#| label: fig-pra-histogram
+#| fig-cap: "Distribution of PRA by conference (East vs West)."
+
+ggplot(nba_data, aes(x = PRA, fill = factor(Conference_binary))) +
+  geom_histogram(position = "dodge", bins = 15, alpha = 0.7) +
+  labs(
+    fill = "Conference (1 = East, 0 = West)",
+    x = "PRA",
+    y = "Number of Players",
+    title = "Distribution of PRA by Conference"
+  ) +
+  theme_minimal()
+
+```
+Most players have lower PRA values, and only a small number of players have very high totals. This results in a right-skewed distribution, where most players cluster at lower PRA values and fewer players appear at higher levels. Both the Eastern and Western Conferences follow this same pattern, and their results overlap a lot. This means there is not much difference in offensive performance between the two conferences. This matches the statistical test results, which showed that being in the East or West does not significantly predict how much offensive output a player has.
+
+## Point-biserial Correlations
+
+```{r}
+#| label: point-biserial-correlations
+
+cor_pra <- cor.test(nba_data$Conference_binary, nba_data$PRA)
+cor_stocks <- cor.test(nba_data$Conference_binary, nba_data$STOCKS)
+
+cor_pra
+cor_stocks
+
+```
+
+## Conference Differences
+
+Point-biserial correlations were conducted to examine whether conference membership (East = 1, West = 0) was associated with offensive performance (PRA) and defensive performance (STOCKS).
+
+Conference membership was not significantly related to PRA, r(650) = −.07, p = .069. Although the correlation was negative, the effect was small and did not reach conventional levels of statistical significance.
+
+However, conference membership was significantly related to STOCKS, r(650) = −.08, p = .037. The effect size was small, indicating a very modest association between conference and defensive performance. The negative direction suggests that players in the East (coded 1) tended to have slightly lower STOCKS values compared to players in the West.
+
+Overall, conference differences appear minimal and explain very little variation in overall player performance. 
+
+## Correlation Matrix
+
+```{r}
+#| label: fig-corr-matrix
+#| fig-cap: "Correlation matrix for Age, PRA, and STOCKS. Values summarize the direction and strength of associations among these variables."
+#| fig-width: 6
+#| fig-height: 4
+
+cor_matrix <- nba_data %>%
+  dplyr::select(Age, PRA, STOCKS) %>%
+  cor(use = "pairwise.complete.obs")
+
+ggcorrplot(cor_matrix, lab = TRUE, title = "Correlation Matrix: Age, PRA, STOCKS")
+
+```
+
+## Partial Correlation
+
+```{r}
+#| label: partial-correlation
+
+partial_res <- pcor.test(nba_data$PRA, nba_data$STOCKS, nba_data$Age)
+partial_res
+
+```
+
+The correlation matrix showed a positive relationship between PRA and STOCKS. This means that players who score, rebound, and assist more also tend to record more steals and blocks. In other words, strong offensive players often contribute defensively as well.
+
+To determine whether this relationship was simply due to age differences, a partial correlation was conducted while controlling for Age. The relationship between PRA and STOCKS remained statistically significant even after accounting for age. This indicates that the connection between offensive and defensive performance is not just a result of players being younger or older. Instead, it reflects an overall pattern of player productivity.
+
+::: {.callout-important}
+Point-biserial correlations were used to examine whether conference membership is related to PRA and STOCKS. The partial correlation was used to test the relationship between PRA and STOCKS while controlling for age, allowing us to separate overall performance patterns from age-related effects.
+:::
+
+## Conclusion
+
+Overall, offensive performance (PRA) and defensive performance (STOCKS) are clearly related across players. Conference membership has only a very small effect on performance metrics, with a slight but statistically significant difference observed for defensive production. Age does not fully explain the relationship between offense and defense, suggesting that high-performing players tend to contribute in multiple areas of the game.

@@ -1,0 +1,132 @@
+---
+title: "NYPD"
+format:
+  html:
+    toc: true
+    toc-location: left
+execute:
+  warning: false
+  message: false
+---
+
+## Chapter Introduction
+
+In this report, I will be looking at the NYC shooting dataset, from NYC opendata. I explore patterns in shootings by time of day and borough, clean up the data, and then use plots to highlight some key trends.
+```{r}
+#| label: libraries
+#| include: false
+library(tidyverse)
+library(lubridate)
+library(hms)
+library(knitr)
+library(kableExtra)
+```
+## Loading dataset:
+```{r}
+#| label: load-data
+#| include: false
+data_file <- "NYPD_Shooting_Incident_Data__Historic__20250910.csv"
+shooting_data <- readr::read_csv(data_file, show_col_types = FALSE) %>%
+  rename_with(tolower)
+
+```
+## Omiting missing rows, and lower-casing:
+```{r}
+#| label: clean-rows-lowercase
+shooting_data <- shooting_data %>%
+  filter(!is.na(perp_race), perp_race != "") %>%
+  mutate(
+    boro = str_to_lower(boro),
+    perp_race = str_to_lower(perp_race)
+  )
+
+```
+::: {.callout-tip}
+Standardizing column names to lowercase simplifies data cleaning and avoids case-sensitivity errors.
+:::
+```{r}
+#| label: count-boro
+boro_counts <- shooting_data %>% count(boro)
+
+```
+
+```{r}
+#| label: tbl-boro-counts
+#| tbl-cap: "Count of NYPD shooting incidents by borough (downloaded historic dataset)."
+boro_counts %>%
+  arrange(desc(n)) %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+```
+
+## Comparing Shootings per Borough:
+```{r}
+#| label: tbl-create-time-of-day
+#| tbl-cap: "Shootings per Borough"
+shooting_data <- shooting_data %>%
+  mutate(
+    occur_time = hms::as_hms(occur_time),
+    hour = hour(occur_time),
+    time_of_day = case_when(
+      hour >= 6 & hour < 12 ~ "Morning",
+      hour >= 12 & hour < 18 ~ "Afternoon",
+      TRUE ~ "Night"
+    )
+  )
+
+```
+
+```{r}
+#| label: fig-timeofday
+#| fig-cap: "Number of NYPD shooting incidents grouped by time of day. This shows when shootings are most likely to occur across the day."
+#| fig-width: 7
+#| fig-height: 4
+ggplot(shooting_data, aes(x = time_of_day, fill = time_of_day)) +
+  geom_bar() +
+  labs(
+    title = "Shootings by Time of Day",
+    x = "Time of Day",
+    y = "Number of Shootings"
+  ) +
+  theme_minimal(base_size = 14)
+
+```
+## Interpretation:
+- Night has dramatically more shootings than any other time period.
+
+- Afternoon is second.
+
+- Morning has the fewest incidents.
+```{r}
+#| label: fig-boro-time
+#| fig-cap: "NYPD shooting incidents by borough, faceted by time of day. Comparing panels highlights how the borough distribution changes across morning, afternoon, and night."
+#| fig-width: 8
+#| fig-height: 5
+ggplot(shooting_data, aes(x = boro, fill = boro)) +
+  geom_bar() +
+  facet_wrap(~time_of_day) +
+  labs(
+    title = "Shootings by Borough and Time of Day",
+    x = "Borough",
+    y = "Number of Shootings"
+  ) +
+  theme_minimal(base_size = 14)
+
+```
+## Interpretation:
+Across all boroughs, most shootings occur at night.
+
+- Brooklyn has the highest in every time category. Especially high at night (5,200+).
+- Bronx has the second highest overall. Also spikes at night (4,700).
+- Queens & Manhattan have moderate levels (night still clearly highest).
+- Staten Island has very low overall, yet still follows the same pattern: More shootings happen in the afternoon, compared to morning, and many more shootings happen at night, compared to afternoon.
+
+::: {.callout-important}
+The concentration of shootings at night suggests that temporal risk patterns may be as important as geographic ones when designing intervention strategies.
+:::
+
+
+## Conclusion: 
+The analysis reveals two major patterns: shootings are heavily concentrated at night, and Brooklyn and the Bronx account for the majority of incidents. The consistency of nighttime spikes across all boroughs suggests that time of day is a critical factor in understanding violent crime patterns in New York City. These findings indicate that prevention strategies may be most effective if they focus on high-risk time windows and borough-specific resource allocation.
+
+

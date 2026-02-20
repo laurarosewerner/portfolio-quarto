@@ -1,0 +1,802 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Data Analysis Portfolio",
+    "section": "",
+    "text": "1 Welcome\nThis Quarto Book presents a collection of applied data analyses completed as part of my graduate coursework. Each chapter demonstrates statistical reasoning, data cleaning, visualization, and reproducible analytical workflows.\nThe purpose of this portfolio is to showcase:",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Data Analysis Portfolio</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#chapters-included",
+    "href": "index.html#chapters-included",
+    "title": "Data Analysis Portfolio",
+    "section": "1.1 Chapters Included",
+    "text": "1.1 Chapters Included\n\nNYPD Shooting Analysis – Examines temporal and geographic crime patterns in New York City.\nLawfirm Analysis – Analyzes NYC parking and speed camera violations.\nSleep & Exercise Study – Demonstrates data cleaning, ANOVA, and post-hoc comparisons.\nBasketball Statistics – Explores NBA player performance using 2024–2025 season team totals.\nFlorida Crime Analysis – Uses correlation and regression to examine county-level crime.\nStreaming Preferences – Applies Chi-Square analysis and residual diagnostics.\nWage Predictors – Uses classical statistical testing and logistic regression to model income category.\nNYC 311 Complaints – Analyzes civic complaints and includes an interactive Shiny dashboard.\n\n\n\n\n\n\n\nImportant\n\n\n\nAll analyses are fully reproducible using Quarto. Code, tables, figures, and statistical outputs are integrated directly into this book to ensure transparency and replicability.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Data Analysis Portfolio</span>"
+    ]
+  },
+  {
+    "objectID": "index.html#about-this-portfolio",
+    "href": "index.html#about-this-portfolio",
+    "title": "Data Analysis Portfolio",
+    "section": "1.2 About This Portfolio",
+    "text": "1.2 About This Portfolio\nThis project reflects a transition from Bookdown to Quarto and demonstrates modern reproducible publishing workflows. It is designed as a professional portfolio artifact suitable for academic, research, and professional review.",
+    "crumbs": [
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Data Analysis Portfolio</span>"
+    ]
+  },
+  {
+    "objectID": "intro.html",
+    "href": "intro.html",
+    "title": "2  Introduction",
+    "section": "",
+    "text": "3 Introduction\nThis portfolio represents the evolution of my previous Bookdown project into a fully reproducible Quarto Book. While the original project focused on completing assignments, this version reflects refinement, organization, and intentional presentation. I approached this revision not just as a technical conversion, but as an opportunity to improve clarity, structure, and reproducibility.\nAcross these chapters, I analyze data from a variety of domains, including:\nEach analysis follows a consistent workflow: data cleaning, visualization, statistical testing or modeling, and careful interpretation. My goal was to ensure that every result presented in this book is directly generated from code and clearly explained.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Introduction</span>"
+    ]
+  },
+  {
+    "objectID": "intro.html#why-this-portfolio-matters",
+    "href": "intro.html#why-this-portfolio-matters",
+    "title": "2  Introduction",
+    "section": "3.1 Why This Portfolio Matters",
+    "text": "3.1 Why This Portfolio Matters\nThis project reflects my growth in statistical reasoning and data analysis. Over time, I have become more intentional about:\n\nWriting clear interpretations instead of just reporting output\n\nStructuring code so that it is readable and reproducible\n\nCreating publication-quality tables and figures\n\nThinking critically about what statistical results actually mean\n\nConverting this project to Quarto allowed me to strengthen those skills while adopting a modern publishing workflow used in professional research environments.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Introduction</span>"
+    ]
+  },
+  {
+    "objectID": "intro.html#what-readers-can-expect",
+    "href": "intro.html#what-readers-can-expect",
+    "title": "2  Introduction",
+    "section": "3.2 What Readers Can Expect",
+    "text": "3.2 What Readers Can Expect\nReaders will find:\n\nCleanly labeled figures and tables\n\nTransparent modeling decisions\n\nClear explanations of statistical results\n\nApplied conclusions grounded in data\n\nMore than anything, this portfolio demonstrates my ability to move beyond running statistical tests and toward communicating meaningful insights in a structured, reproducible way.",
+    "crumbs": [
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>Introduction</span>"
+    ]
+  },
+  {
+    "objectID": "NYPD.html",
+    "href": "NYPD.html",
+    "title": "3  NYPD",
+    "section": "",
+    "text": "3.1 Chapter Introduction\nIn this report, I will be looking at the NYC shooting dataset, from NYC opendata. I explore patterns in shootings by time of day and borough, clean up the data, and then use plots to highlight some key trends.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>NYPD</span>"
+    ]
+  },
+  {
+    "objectID": "NYPD.html#loading-dataset",
+    "href": "NYPD.html#loading-dataset",
+    "title": "3  NYPD",
+    "section": "3.2 Loading dataset:",
+    "text": "3.2 Loading dataset:",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>NYPD</span>"
+    ]
+  },
+  {
+    "objectID": "NYPD.html#omiting-missing-rows-and-lower-casing",
+    "href": "NYPD.html#omiting-missing-rows-and-lower-casing",
+    "title": "3  NYPD",
+    "section": "3.3 Omiting missing rows, and lower-casing:",
+    "text": "3.3 Omiting missing rows, and lower-casing:\n\nshooting_data &lt;- shooting_data %&gt;%\n  filter(!is.na(perp_race), perp_race != \"\") %&gt;%\n  mutate(\n    boro = str_to_lower(boro),\n    perp_race = str_to_lower(perp_race)\n  )\n\n\n\n\n\n\n\nTip\n\n\n\nStandardizing column names to lowercase simplifies data cleaning and avoids case-sensitivity errors.\n\n\n\nboro_counts &lt;- shooting_data %&gt;% count(boro)\n\n\nboro_counts %&gt;%\n  arrange(desc(n)) %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 3.1: Count of NYPD shooting incidents by borough (downloaded historic dataset).\n\n\n\n\n\n\nboro\nn\n\n\n\n\nbrooklyn\n7404\n\n\nbronx\n6328\n\n\nqueens\n3069\n\n\nmanhattan\n2953\n\n\nstaten island\n680",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>NYPD</span>"
+    ]
+  },
+  {
+    "objectID": "NYPD.html#comparing-shootings-per-borough",
+    "href": "NYPD.html#comparing-shootings-per-borough",
+    "title": "3  NYPD",
+    "section": "3.4 Comparing Shootings per Borough:",
+    "text": "3.4 Comparing Shootings per Borough:\n\n\n\nTable 3.2: Shootings per Borough\n\n\nshooting_data &lt;- shooting_data %&gt;%\n  mutate(\n    occur_time = hms::as_hms(occur_time),\n    hour = hour(occur_time),\n    time_of_day = case_when(\n      hour &gt;= 6 & hour &lt; 12 ~ \"Morning\",\n      hour &gt;= 12 & hour &lt; 18 ~ \"Afternoon\",\n      TRUE ~ \"Night\"\n    )\n  )\n\n\n\n\nggplot(shooting_data, aes(x = time_of_day, fill = time_of_day)) +\n  geom_bar() +\n  labs(\n    title = \"Shootings by Time of Day\",\n    x = \"Time of Day\",\n    y = \"Number of Shootings\"\n  ) +\n  theme_minimal(base_size = 14)\n\n\n\n\n\n\n\nFigure 3.1: Number of NYPD shooting incidents grouped by time of day. This shows when shootings are most likely to occur across the day.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>NYPD</span>"
+    ]
+  },
+  {
+    "objectID": "NYPD.html#interpretation",
+    "href": "NYPD.html#interpretation",
+    "title": "3  NYPD",
+    "section": "3.5 Interpretation:",
+    "text": "3.5 Interpretation:\n\nNight has dramatically more shootings than any other time period.\nAfternoon is second.\nMorning has the fewest incidents.\n\n\nggplot(shooting_data, aes(x = boro, fill = boro)) +\n  geom_bar() +\n  facet_wrap(~time_of_day) +\n  labs(\n    title = \"Shootings by Borough and Time of Day\",\n    x = \"Borough\",\n    y = \"Number of Shootings\"\n  ) +\n  theme_minimal(base_size = 14)\n\n\n\n\n\n\n\nFigure 3.2: NYPD shooting incidents by borough, faceted by time of day. Comparing panels highlights how the borough distribution changes across morning, afternoon, and night.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>NYPD</span>"
+    ]
+  },
+  {
+    "objectID": "NYPD.html#interpretation-1",
+    "href": "NYPD.html#interpretation-1",
+    "title": "3  NYPD",
+    "section": "3.6 Interpretation:",
+    "text": "3.6 Interpretation:\nAcross all boroughs, most shootings occur at night.\n\nBrooklyn has the highest in every time category. Especially high at night (5,200+).\nBronx has the second highest overall. Also spikes at night (4,700).\nQueens & Manhattan have moderate levels (night still clearly highest).\nStaten Island has very low overall, yet still follows the same pattern: More shootings happen in the afternoon, compared to morning, and many more shootings happen at night, compared to afternoon.\n\n\n\n\n\n\n\nImportant\n\n\n\nThe concentration of shootings at night suggests that temporal risk patterns may be as important as geographic ones when designing intervention strategies.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>NYPD</span>"
+    ]
+  },
+  {
+    "objectID": "NYPD.html#conclusion",
+    "href": "NYPD.html#conclusion",
+    "title": "3  NYPD",
+    "section": "3.7 Conclusion:",
+    "text": "3.7 Conclusion:\nThe analysis reveals two major patterns: shootings are heavily concentrated at night, and Brooklyn and the Bronx account for the majority of incidents. The consistency of nighttime spikes across all boroughs suggests that time of day is a critical factor in understanding violent crime patterns in New York City. These findings indicate that prevention strategies may be most effective if they focus on high-risk time windows and borough-specific resource allocation.",
+    "crumbs": [
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>NYPD</span>"
+    ]
+  },
+  {
+    "objectID": "Lawfirm.html",
+    "href": "Lawfirm.html",
+    "title": "4  LawFirm",
+    "section": "",
+    "text": "4.1 1. Do certain agencies issue higher payments?\nIntroduction\nIn this analysis of NYC parking and speed camera violations, we address three key questions relevant to a law firm interested in helping drivers contest tickets:\nThis chapter uses API-based data collection, data cleaning and recoding, exploratory visualization, descriptive statistics, and one-way ANOVA to compare payment amounts across groups.\nDataset: NYC Parking Camera Violations (NYC Open Data)\nhttps://data.cityofnewyork.us/resource/nc67-uf89.json\ncamera_agency &lt;- camera %&gt;%\n  filter(!is.na(payment_amount), !is.na(agency))\nggplot(camera_agency, aes(x = agency, y = payment_amount)) +\n  geom_boxplot() +\n  coord_flip() +\n  theme_minimal() +\n  labs(\n    title = \"Payment Amounts by Agency\",\n    x = \"Issuing Agency\",\n    y = \"Payment Amount ($)\"\n  )\n\n\n\n\n\n\n\nFigure 4.1: Boxplots of payment amounts by issuing agency for NYC parking/speed camera violations.\nAgencies like Parks, Sanitation, and Business Services show smaller distributions, indicating that the payments they issue are generally lower and less variable. Traffic agencies, the Housing Authority, and the Police Department show higher typical payments and more extreme high outliers (over $300), indicating high-cost violations.\nmosaic::favstats(payment_amount ~ agency, data = camera_agency) %&gt;%\n  arrange(desc(mean)) %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 4.1: Descriptive statistics for payment amounts by issuing agency.\n\n\n\n\n\n\nagency\nmin\nQ1\nmedian\nQ3\nmax\nmean\nsd\nn\nmissing\n\n\n\n\nPARKS DEPARTMENT\n123.42\n136.3225\n149.225\n162.1275\n175.03\n149.22500\n36.49378\n2\n0\n\n\nOTHER/UNKNOWN AGENCIES\n115.00\n130.0000\n145.000\n160.0000\n175.00\n145.00000\n42.42641\n2\n0\n\n\nTRANSIT AUTHORITY\n0.00\n75.0000\n77.010\n175.0000\n318.11\n119.46196\n75.48351\n2390\n0\n\n\nAMTRAK RAILROAD POLICE\n105.00\n105.0000\n105.000\n105.0000\n105.00\n105.00000\nNA\n1\n0\n\n\nNYS COURT OFFICERS\n105.00\n105.0000\n105.000\n105.0000\n105.00\n105.00000\nNA\n1\n0\n\n\nPOLICE DEPARTMENT\n0.00\n65.0000\n115.000\n125.0000\n290.92\n96.91168\n54.73905\n268\n0\n\n\nPORT AUTHORITY\n0.00\n95.0000\n115.000\n125.0000\n125.00\n96.66667\n43.53433\n15\n0\n\n\nNYS PARKS POLICE\n75.00\n82.5000\n90.000\n97.5000\n105.00\n90.00000\n21.21320\n2\n0\n\n\nTRAFFIC\n0.00\n65.0000\n80.000\n115.0000\n537.35\n87.67128\n45.68742\n52450\n0\n\n\nDEPARTMENT OF SANITATION\n0.00\n65.0000\n65.000\n75.0000\n165.00\n76.82280\n26.48478\n200\n0\n\n\nTAXI AND LIMOUSINE COMMISSION\n55.00\n55.0000\n55.000\n55.0000\n55.00\n55.00000\nNA\n1\n0\n\n\nDEPARTMENT OF TRANSPORTATION\n0.00\n0.0000\n0.000\n50.0000\n650.00\n24.36146\n36.73202\n37605\n0\n\n\nHEALTH AND HOSPITAL CORP. POLICE\n0.00\n0.0000\n0.000\n0.0000\n0.00\n0.00000\n0.00000\n3\n0\n\n\nTRIBOROUGH BRIDGE AND TUNNEL POLICE\n0.00\n0.0000\n0.000\n0.0000\n0.00\n0.00000\nNA\n1\n0\nSeveral agencies appear to have set fees with little variance. Police and Fire fall in the mid-range, while Traffic shows some of the largest maximum payment amounts.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>LawFirm</span>"
+    ]
+  },
+  {
+    "objectID": "Lawfirm.html#do-certain-agencies-issue-higher-payments",
+    "href": "Lawfirm.html#do-certain-agencies-issue-higher-payments",
+    "title": "4  LawFirm",
+    "section": "",
+    "text": "Tip\n\n\n\nSome agencies appear far less often than others. When group sizes differ, medians/IQR and outliers are especially useful for interpretation.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>LawFirm</span>"
+    ]
+  },
+  {
+    "objectID": "Lawfirm.html#one-way-anova",
+    "href": "Lawfirm.html#one-way-anova",
+    "title": "4  LawFirm",
+    "section": "4.2 1.3 One-way ANOVA",
+    "text": "4.2 1.3 One-way ANOVA\n\nagency_model &lt;- aov(payment_amount ~ agency, data = camera_agency)\nsummary(agency_model)\n\n               Df    Sum Sq Mean Sq F value Pr(&gt;F)    \nagency         13  96097191 7392092    3930 &lt;2e-16 ***\nResiduals   92927 174797497    1881                   \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\nThe ANOVA output indicates a statistically significant effect of issuing agency on payment amount (p &lt; .001), meaning average payment amounts differ across agencies.\n\ny &lt;- camera_agency$payment_amount\nss_total &lt;- sum((y - mean(y))^2)\n\nss_between &lt;- anova(agency_model)[\"agency\", \"Sum Sq\"]\npre_agency &lt;- ss_between / ss_total\nround(pre_agency, 3)\n\n[1] 0.355",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>LawFirm</span>"
+    ]
+  },
+  {
+    "objectID": "Lawfirm.html#do-drivers-from-different-states-ny-nj-ct-pay-more",
+    "href": "Lawfirm.html#do-drivers-from-different-states-ny-nj-ct-pay-more",
+    "title": "4  LawFirm",
+    "section": "4.3 2. Do drivers from different states (NY, NJ, CT) pay more?",
+    "text": "4.3 2. Do drivers from different states (NY, NJ, CT) pay more?\n\ncamera_states &lt;- camera %&gt;%\n  filter(\n    plate_state %in% c(\"NY\", \"NJ\", \"CT\"),\n    !is.na(payment_amount)\n  )\n\n\nggplot(camera_states, aes(x = plate_state, y = payment_amount)) +\n  geom_boxplot() +\n  coord_flip() +\n  theme_minimal() +\n  labs(\n    title = \"Payment Amounts by Driver State (NY, NJ, CT)\",\n    x = \"Plate State\",\n    y = \"Payment Amount ($)\"\n  )\n\n\n\n\n\n\n\nFigure 4.2: Boxplots of payment amounts by driver state (NY, NJ, CT).\n\n\n\n\n\nAlthough median payments are similar across the three states, New York shows more extreme high payment outliers. Connecticut appears to have lower overall payment amounts, with New Jersey in between.\n\nmosaic::favstats(payment_amount ~ plate_state, data = camera_states) %&gt;%\n  arrange(desc(mean)) %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 4.2: Descriptive statistics for payment amounts by driver state (NY, NJ, CT).\n\n\n\n\n\n\nplate_state\nmin\nQ1\nmedian\nQ3\nmax\nmean\nsd\nn\nmissing\n\n\n\n\nNY\n0\n35\n65\n115.00\n650.00\n68.35573\n52.20017\n66984\n0\n\n\nNJ\n0\n0\n50\n97.45\n650.00\n56.35975\n56.97908\n9333\n0\n\n\nCT\n0\n0\n50\n95.00\n275.62\n52.17918\n55.36329\n1589\n0\n\n\n99\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nAB\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nAK\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nAL\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nAR\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nAZ\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nCA\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nCO\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nDC\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nDE\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nDP\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nFL\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nGA\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nGV\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nHI\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nIA\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nID\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nIL\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nIN\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nKS\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nKY\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nLA\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nMA\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nMB\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nMD\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nME\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nMI\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nMN\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nMO\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nMS\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nMT\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nNC\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nND\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nNE\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nNH\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nNM\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nNS\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nNV\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nOH\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nOK\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nON\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nOR\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nPA\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nPR\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nQB\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nRI\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nSC\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nSD\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nTN\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nTX\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nUT\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nVA\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nVT\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nWA\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nWI\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nWV\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\nWY\nNA\nNA\nNA\nNA\nNA\nNaN\nNA\n0\n0\n\n\n\n\n\n\n\n\n\n4.3.1 One-Way Anova\n\nstate_model &lt;- aov(payment_amount ~ plate_state, data = camera_states)\nsummary(state_model)\n\n               Df    Sum Sq Mean Sq F value Pr(&gt;F)    \nplate_state     2   1515606  757803   271.2 &lt;2e-16 ***\nResiduals   77903 217683938    2794                   \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\n\ny &lt;- camera_states$payment_amount\nss_total &lt;- sum((y - mean(y))^2)\n\nss_between &lt;- anova(state_model)[\"plate_state\", \"Sum Sq\"]\npre_state &lt;- ss_between / ss_total\nround(pre_state, 3)\n\n[1] 0.007\n\n\n\n\n\n\n\n\nImportant\n\n\n\nPRE values help interpret practical importance: even statistically significant differences can explain only a small share of overall variability.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>LawFirm</span>"
+    ]
+  },
+  {
+    "objectID": "Lawfirm.html#do-certain-counties-tend-to-have-higher-payment-amounts",
+    "href": "Lawfirm.html#do-certain-counties-tend-to-have-higher-payment-amounts",
+    "title": "4  LawFirm",
+    "section": "4.4 3. Do certain counties tend to have higher payment amounts?",
+    "text": "4.4 3. Do certain counties tend to have higher payment amounts?\n\ncamera_county &lt;- camera %&gt;%\n  filter(!is.na(payment_amount), !is.na(county))\n\n\nggplot(camera_county, aes(x = county, y = payment_amount)) +\n  geom_boxplot() +\n  coord_flip() +\n  theme_minimal() +\n  labs(\n    title = \"Payment Amounts by County\",\n    x = \"County\",\n    y = \"Payment Amount ($)\"\n  )\n\n\n\n\n\n\n\nFigure 4.3: Boxplots of payment amounts by county.\n\n\n\n\n\nMost counties have medians between about $50–$100, but outliers are high across the board. Differences between counties appear modest compared to the overall spread.\n\nmosaic::favstats(payment_amount ~ county, data = camera_county) %&gt;%\n  arrange(desc(mean)) %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 4.3: Descriptive statistics for payment amounts by county.\n\n\n\n\n\n\ncounty\nmin\nQ1\nmedian\nQ3\nmax\nmean\nsd\nn\nmissing\n\n\n\n\nRich\n115\n115\n115.000\n115.00\n115.00\n115.00000\nNA\n1\n0\n\n\nKings County\n0\n65\n75.000\n125.00\n330.00\n90.09095\n44.53981\n12283\n0\n\n\nNY\n0\n65\n90.000\n115.00\n537.35\n86.84967\n45.95840\n22672\n0\n\n\nRichmond\n0\n65\n75.000\n124.26\n250.00\n84.70654\n45.27959\n1053\n0\n\n\nQueens County\n0\n60\n75.000\n115.00\n374.59\n83.73579\n44.76355\n12456\n0\n\n\nKings\n60\n65\n65.000\n65.00\n165.00\n74.86779\n20.46526\n95\n0\n\n\nBronx\n0\n65\n65.000\n95.00\n142.57\n74.56250\n33.62888\n32\n0\n\n\nQns\n65\n65\n65.000\n65.00\n135.54\n72.76500\n19.02857\n42\n0\n\n\nBX\n0\n0\n50.000\n90.00\n311.79\n50.57203\n55.70325\n10411\n0\n\n\nMN\n0\n0\n18.465\n50.00\n306.02\n45.29215\n64.59905\n5298\n0\n\n\nQN\n0\n0\n0.000\n50.00\n318.11\n31.91840\n41.28722\n11891\n0\n\n\nST\n0\n0\n0.000\n50.00\n200.00\n26.15346\n29.39866\n2230\n0\n\n\nBK\n0\n0\n0.000\n50.00\n650.00\n23.93583\n39.97084\n13696\n0\n\n\n\n\n\n\n\n\nOverall, payment amounts are similar across counties, with Manhattan showing slightly higher typical payments and high-value outliers.\n\n4.4.1 One-way ANOVA\n\ncounty_model &lt;- aov(payment_amount ~ county, data = camera_county)\nsummary(county_model)\n\n               Df    Sum Sq Mean Sq F value Pr(&gt;F)    \ncounty         12  66440657 5536721    2578 &lt;2e-16 ***\nResiduals   92147 197933139    2148                   \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n\n\ny_county &lt;- camera_county$payment_amount\nss_total_county &lt;- sum((y_county - mean(y_county))^2)\nss_between_county &lt;- anova(county_model)[\"county\", \"Sum Sq\"]\npre_county &lt;- ss_between_county / ss_total_county\nround(pre_county, 3)\n\n[1] 0.251",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>LawFirm</span>"
+    ]
+  },
+  {
+    "objectID": "Lawfirm.html#conclusion",
+    "href": "Lawfirm.html#conclusion",
+    "title": "4  LawFirm",
+    "section": "4.5 Conclusion",
+    "text": "4.5 Conclusion\nBased on these results, the law firm should prioritize outreach to New York drivers and to violations issued by higher-cost agencies (especially Traffic and Police-related agencies), since these show higher typical payments and more extreme outliers. County differences are statistically detectable but appear modest in practical terms compared to the overall variation in payment amounts.",
+    "crumbs": [
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>LawFirm</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html",
+    "href": "Sleep_and_Exercise_Analysis.html",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "",
+    "text": "5.1 Introduction\nThis chapter analyzes a dataset examining whether different exercise routines are associated with improvements in sleep. Using data cleaning, merging, descriptive statistics, visualizations, t-tests, and one-way ANOVA with post-hoc comparisons, I evaluate changes in sleep duration (post–pre) and sleep efficiency across exercise groups.\nfile_path &lt;- \"C:/Users/laura/OneDrive/Desktop/portfolio-quarto/midterm_sleep_exercise.xlsx\"\n\nparticipant_info &lt;- readxl::read_xlsx(file_path, sheet = \"participant_info_midterm\")\nsleep_data       &lt;- readxl::read_xlsx(file_path, sheet = \"sleep_data_midterm\")\n\nparticipant_info &lt;- janitor::clean_names(participant_info)\nsleep_data       &lt;- janitor::clean_names(sleep_data)",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html#introduction",
+    "href": "Sleep_and_Exercise_Analysis.html#introduction",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "",
+    "text": "Note\n\n\n\nThis analysis demonstrates a complete reproducible workflow, including importing messy real-world data, cleaning variables, visualizing patterns, and performing statistical inference.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html#data-cleaning-and-preparation",
+    "href": "Sleep_and_Exercise_Analysis.html#data-cleaning-and-preparation",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "5.2 Data Cleaning and Preparation",
+    "text": "5.2 Data Cleaning and Preparation\n\nmerged_data &lt;- left_join(participant_info, sleep_data, by = \"id\") %&gt;%\n  mutate(\n    sex = case_when(\n      tolower(sex) %in% c(\"female\",\"fem\",\"f\",\"femalee\") ~ \"Female\",\n      tolower(sex) %in% c(\"male\",\"mal\",\"m\",\"malee\") ~ \"Male\",\n      TRUE ~ NA_character_\n    ),\n    exercise_group = case_when(\n      str_detect(tolower(exercise_group), \"c\\\\+w|cw\") ~ \"C+W\",\n      str_detect(tolower(exercise_group), \"cardio\") ~ \"Cardio\",\n      str_detect(tolower(exercise_group), \"weights|weight\") ~ \"Weights\",\n      str_detect(tolower(exercise_group), \"none\") ~ \"None\",\n      TRUE ~ exercise_group\n    ),\n    age = as.numeric(age),\n    pre_sleep = as.numeric(str_extract(pre_sleep, \"\\\\d+\\\\.\\\\d+\")),\n    post_sleep = as.numeric(post_sleep),\n    sleep_difference = post_sleep - pre_sleep,\n    agegroup2 = case_when(\n      age &lt; 40 ~ \"&lt;40\",\n      age &gt;= 40 ~ \"&gt;=40\",\n      TRUE ~ NA_character_\n    )\n  ) %&gt;%\n  filter(!is.na(sleep_difference))\n\n\nlist(\n  exercise_group = table(merged_data$exercise_group),\n  sex = table(merged_data$sex),\n  agegroup2 = table(merged_data$agegroup2)\n) %&gt;%\n  knitr::kable()\n\n\n\nTable 5.1: Number of participants by exercise group, sex, and age group.\n\n\n\n\n\n\n\n\n\n\nVar1\nFreq\n\n\n\n\nC+W\n3\n\n\nCardio\n34\n\n\nN\n2\n\n\nNone\n15\n\n\nWeights\n19\n\n\n\n\n\n\n\n\nVar1\nFreq\n\n\n\n\nFemale\n40\n\n\nMale\n33\n\n\n\n\n\n\n\n\nVar1\nFreq\n\n\n\n\n&lt;40\n57\n\n\n&gt;=40\n16",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html#descriptive-statistics",
+    "href": "Sleep_and_Exercise_Analysis.html#descriptive-statistics",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "5.3 Descriptive Statistics",
+    "text": "5.3 Descriptive Statistics\n\noverall_summary &lt;- merged_data %&gt;%\n  summarise(\n    mean_sleep_diff = mean(sleep_difference),\n    sd_sleep_diff = sd(sleep_difference),\n    min_sleep_diff = min(sleep_difference),\n    max_sleep_diff = max(sleep_difference),\n    mean_sleep_eff = mean(sleep_efficiency),\n    sd_sleep_eff = sd(sleep_efficiency),\n    min_sleep_eff = min(sleep_efficiency),\n    max_sleep_eff = max(sleep_efficiency)\n  )\n\nknitr::kable(overall_summary, digits = 2)\n\n\n\nTable 5.2: Overall descriptive statistics for sleep improvement and sleep efficiency.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nmean_sleep_diff\nsd_sleep_diff\nmin_sleep_diff\nmax_sleep_diff\nmean_sleep_eff\nsd_sleep_eff\nmin_sleep_eff\nmax_sleep_eff\n\n\n\n\n0.68\n0.63\n-1.1\n2\n84.16\n5.98\n71.7\n101.5\n\n\n\n\n\n\n\n\n\ngroup_summary &lt;- merged_data %&gt;%\n  group_by(exercise_group) %&gt;%\n  summarise(\n    mean_sleep_diff = mean(sleep_difference),\n    sd_sleep_diff = sd(sleep_difference),\n    mean_sleep_eff = mean(sleep_efficiency),\n    sd_sleep_eff = sd(sleep_efficiency),\n    n = n()\n  )\n\nknitr::kable(group_summary, digits = 2)\n\n\n\nTable 5.3: Descriptive statistics for sleep improvement and sleep efficiency by exercise group.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nexercise_group\nmean_sleep_diff\nsd_sleep_diff\nmean_sleep_eff\nsd_sleep_eff\nn\n\n\n\n\nC+W\n1.10\n0.10\n90.23\n3.76\n3\n\n\nCardio\n0.97\n0.44\n86.56\n5.94\n34\n\n\nN\n0.30\n0.85\n81.30\n0.28\n2\n\n\nNone\n0.09\n0.64\n81.37\n6.10\n15\n\n\nWeights\n0.61\n0.60\n81.43\n3.92\n19",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html#visualization-of-sleep-outcomes",
+    "href": "Sleep_and_Exercise_Analysis.html#visualization-of-sleep-outcomes",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "5.4 Visualization of Sleep Outcomes",
+    "text": "5.4 Visualization of Sleep Outcomes\n\nggplot(merged_data, aes(x = exercise_group, y = sleep_difference, fill = exercise_group)) +\n  geom_boxplot() +\n  labs(\n    title = \"Sleep Improvement by Exercise Group\",\n    x = \"Exercise Group\",\n    y = \"Sleep Difference (Post - Pre)\"\n  ) +\n  theme_minimal() +\n  theme(legend.position = \"none\")\n\n\n\n\n\n\n\nFigure 5.1: Boxplots of sleep improvement across exercise groups.\n\n\n\n\n\n\nggplot(merged_data, aes(x = exercise_group, y = sleep_efficiency, fill = exercise_group)) +\n  geom_boxplot() +\n  labs(\n    title = \"Sleep Efficiency by Exercise Group\",\n    x = \"Exercise Group\",\n    y = \"Sleep Efficiency (%)\"\n  ) +\n  theme_minimal() +\n  theme(legend.position = \"none\")\n\n\n\n\n\n\n\nFigure 5.2: Sleep efficiency by exercise group.\n\n\n\n\n\n\nggplot(merged_data, aes(x = sleep_difference, y = sleep_efficiency)) +\n  geom_point(color = \"blue\") +\n  geom_smooth(method = \"lm\", se = FALSE, color = \"red\") +\n  labs(\n    title = \"Sleep Improvement vs Sleep Efficiency\",\n    x = \"Sleep Difference\",\n    y = \"Sleep Efficiency (%)\"\n  ) +\n  theme_minimal()\n\n`geom_smooth()` using formula = 'y ~ x'\n\n\n\n\n\n\n\n\nFigure 5.3: Relationship between sleep improvement and sleep efficiency.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html#independent-sample-t-test",
+    "href": "Sleep_and_Exercise_Analysis.html#independent-sample-t-test",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "5.5 Independent Sample T-Test",
+    "text": "5.5 Independent Sample T-Test\n\nt_sex &lt;- t.test(\n  sleep_difference ~ sex,\n  data = merged_data %&gt;% filter(!is.na(sex))\n)\n\nt_sex\n\n\n    Welch Two Sample t-test\n\ndata:  sleep_difference by sex\nt = 1.3852, df = 64.335, p-value = 0.1708\nalternative hypothesis: true difference in means between group Female and group Male is not equal to 0\n95 percent confidence interval:\n -0.09075179  0.50135785\nsample estimates:\nmean in group Female   mean in group Male \n            0.775000             0.569697 \n\n\n\nt_age &lt;- t.test(\n  sleep_difference ~ agegroup2,\n  data = merged_data %&gt;% filter(!is.na(agegroup2))\n)\n\nt_age\n\n\n    Welch Two Sample t-test\n\ndata:  sleep_difference by agegroup2\nt = -1.357, df = 40.85, p-value = 0.1822\nalternative hypothesis: true difference in means between group &lt;40 and group &gt;=40 is not equal to 0\n95 percent confidence interval:\n -0.45511702  0.08932755\nsample estimates:\n mean in group &lt;40 mean in group &gt;=40 \n         0.6421053          0.8250000 \n\n\n\n\n\n\n\n\nTip\n\n\n\nNeither sex nor age group showed statistically significant differences in sleep improvement, suggesting exercise effects are consistent across demographic groups.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html#one-way-anova-and-post-hoc-comparisons",
+    "href": "Sleep_and_Exercise_Analysis.html#one-way-anova-and-post-hoc-comparisons",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "5.6 One-way ANOVA and Post-hoc Comparisons",
+    "text": "5.6 One-way ANOVA and Post-hoc Comparisons\n\nanova_sleep_diff &lt;- aov(\n  sleep_difference ~ exercise_group,\n  data = merged_data\n)\n\nsummary(anova_sleep_diff)\n\n               Df Sum Sq Mean Sq F value   Pr(&gt;F)    \nexercise_group  4  9.061  2.2653    8.02 2.34e-05 ***\nResiduals      68 19.206  0.2824                     \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\neta_squared(anova_sleep_diff)\n\nFor one-way between subjects designs, partial eta squared is equivalent\n  to eta squared. Returning eta squared.\n\n\n# Effect Size for ANOVA\n\nParameter      | Eta2 |       95% CI\n------------------------------------\nexercise_group | 0.32 | [0.15, 1.00]\n\n- One-sided CIs: upper bound fixed at [1.00].\n\nTukeyHSD(anova_sleep_diff)\n\n  Tukey multiple comparisons of means\n    95% family-wise confidence level\n\nFit: aov(formula = sleep_difference ~ exercise_group, data = merged_data)\n\n$exercise_group\n                     diff          lwr         upr     p adj\nCardio-C+W     -0.1294118 -1.026386819  0.76756329 0.9942482\nN-C+W          -0.8000000 -2.159530534  0.55953053 0.4720308\nNone-C+W       -1.0133333 -1.955243717 -0.07142295 0.0287638\nWeights-C+W    -0.4894737 -1.414711770  0.43576440 0.5772427\nN-Cardio       -0.6705882 -1.754206665  0.41303019 0.4203454\nNone-Cardio    -0.8839216 -1.345549991 -0.42229315 0.0000102\nWeights-Cardio -0.3600619 -0.786642681  0.06651884 0.1375430\nNone-N         -0.2133333 -1.334430932  0.90776426 0.9835831\nWeights-N       0.3105263 -0.796600673  1.41765330 0.9338316\nWeights-None    0.5238596  0.009464793  1.03825451 0.0438730\n\n\n\nanova_sleep_eff &lt;- aov(\n  sleep_efficiency ~ exercise_group,\n  data = merged_data\n)\n\nsummary(anova_sleep_eff)\n\n               Df Sum Sq Mean Sq F value  Pr(&gt;F)   \nexercise_group  4  580.7   145.2   4.954 0.00145 **\nResiduals      68 1992.4    29.3                   \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\neta_squared(anova_sleep_eff)\n\nFor one-way between subjects designs, partial eta squared is equivalent\n  to eta squared. Returning eta squared.\n\n\n# Effect Size for ANOVA\n\nParameter      | Eta2 |       95% CI\n------------------------------------\nexercise_group | 0.23 | [0.07, 1.00]\n\n- One-sided CIs: upper bound fixed at [1.00].\n\nTukeyHSD(anova_sleep_eff)\n\n  Tukey multiple comparisons of means\n    95% family-wise confidence level\n\nFit: aov(formula = sleep_efficiency ~ exercise_group, data = merged_data)\n\n$exercise_group\n                      diff        lwr        upr     p adj\nCardio-C+W     -3.67745098 -12.813473  5.4585710 0.7912049\nN-C+W          -8.93333333 -22.780654  4.9139870 0.3775963\nNone-C+W       -8.86666667 -18.460372  0.7270383 0.0835904\nWeights-C+W    -8.80175439 -18.225646  0.6221370 0.0784124\nN-Cardio       -5.25588235 -16.292936  5.7811713 0.6708789\nNone-Cardio    -5.18921569  -9.891072 -0.4873598 0.0232689\nWeights-Cardio -5.12430341  -9.469186 -0.7794209 0.0127670\nNone-N          0.06666667 -11.352126 11.4854595 1.0000000\nWeights-N       0.13157895 -11.144918 11.4080760 0.9999997\nWeights-None    0.06491228  -5.174389  5.3042138 0.9999997",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html#interpretation-and-recommendations",
+    "href": "Sleep_and_Exercise_Analysis.html#interpretation-and-recommendations",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "5.7 Interpretation and Recommendations",
+    "text": "5.7 Interpretation and Recommendations\n\n\n\n\n\n\nImportant\n\n\n\nExercise significantly improves both sleep duration and sleep efficiency. Cardio and combined cardio and weight training show the strongest benefits, while no exercise produces the smallest improvements.\n\n\nCardio-based exercise routines produced the largest sleep improvements and efficiency gains. Individuals who did not exercise showed the smallest improvements. These findings suggest that cardio or combined cardio and strength training may be the most effective exercise strategies for improving sleep.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Sleep_and_Exercise_Analysis.html#reflection",
+    "href": "Sleep_and_Exercise_Analysis.html#reflection",
+    "title": "5  Sleep_and_Exercise_Analysis",
+    "section": "5.8 Reflection",
+    "text": "5.8 Reflection\nThis analysis strengthened my ability to work with messy datasets, perform statistical analysis, and interpret results. I also improved my understanding of reproducible workflows and visualization techniques. Moving forward, I aim to continue improving my coding efficiency and statistical interpretation skills.",
+    "crumbs": [
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Sleep_and_Exercise_Analysis</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html",
+    "href": "Basketball.html",
+    "title": "6  Basketball",
+    "section": "",
+    "text": "6.1 Introduction\nThis chapter explores NBA player performance using team total data from the 2024–2025 season. I create composite metrics for offense (PRA: points + rebounds + assists) and defense (STOCKS: steals + blocks), merge team-level conference information, and compare distributions across East vs. West. I use visualizations, point-biserial correlations, a correlation matrix, and partial correlation to examine relationships between age and performance metrics.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html#introduction",
+    "href": "Basketball.html#introduction",
+    "title": "6  Basketball",
+    "section": "",
+    "text": "Note\n\n\n\nThis chapter demonstrates building composite metrics from raw stats, merging external lookups (conference), and using correlation-based analyses to evaluate relationships among variables.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html#data-loading-and-feature-engenering",
+    "href": "Basketball.html#data-loading-and-feature-engenering",
+    "title": "6  Basketball",
+    "section": "6.2 Data Loading and Feature Engenering",
+    "text": "6.2 Data Loading and Feature Engenering\n\nload_team_data &lt;- function(sheet_name, file_path = \"NBA_Team_Total_Data2024-2025.xlsx\") {\n  df &lt;- read_excel(file_path, sheet = sheet_name)\n\n  df &lt;- df %&gt;%\n    mutate(\n      Team = sheet_name,\n      Won_award = ifelse(is.na(Awards), 0, 1),\n      PRA = PTS + TRB + AST,\n      STOCKS = STL + BLK\n    )\n\n  return(df)\n}\n\nfile_path &lt;- \"NBA_Team_Total_Data2024-2025.xlsx\"\nteam_sheets &lt;- excel_sheets(file_path)\n\nall_teams_list &lt;- lapply(team_sheets, load_team_data, file_path = file_path)\nnba_data &lt;- bind_rows(all_teams_list)\n\n\nconference_lookup &lt;- read_excel(\"TeamConferences.xlsx\")\n\nnba_data &lt;- nba_data %&gt;%\n  left_join(conference_lookup, by = \"Team\")\n\nnba_data &lt;- nba_data %&gt;%\n  mutate(Conference_binary = ifelse(.data$Conference == \"East\", 1L, 0L))\n\n\n\n\n\n\n\nTip\n\n\n\nConference is coded as a binary variable (1 = East, 0 = West) to support point-biserial correlations, which are equivalent to correlations between a continuous variable and a dichotomous group variable.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html#visualizing-performance-by-conference",
+    "href": "Basketball.html#visualizing-performance-by-conference",
+    "title": "6  Basketball",
+    "section": "6.3 Visualizing Performance by Conference",
+    "text": "6.3 Visualizing Performance by Conference\n\nggplot(nba_data, aes(x = PRA, y = STOCKS, color = factor(Conference_binary))) +\n  geom_point(size = 3, alpha = 0.7) +\n  labs(\n    color = \"Conference (1 = East, 0 = West)\",\n    x = \"PRA (Points + Rebounds + Assists)\",\n    y = \"STOCKS (Steals + Blocks)\",\n    title = \"Offensive vs Defensive Performance by Conference\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\nFigure 6.1: Scatterplot of offensive output (PRA) versus defensive output (STOCKS), colored by conference (East vs West).\n\n\n\n\n\n\nggplot(nba_data, aes(x = PRA, fill = factor(Conference_binary))) +\n  geom_histogram(position = \"dodge\", bins = 15, alpha = 0.7) +\n  labs(\n    fill = \"Conference (1 = East, 0 = West)\",\n    x = \"PRA\",\n    y = \"Number of Players\",\n    title = \"Distribution of PRA by Conference\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\nFigure 6.2: Distribution of PRA by conference (East vs West).\n\n\n\n\n\nMost players have lower PRA values, and only a small number of players have very high totals. This results in a right-skewed distribution, where most players cluster at lower PRA values and fewer players appear at higher levels. Both the Eastern and Western Conferences follow this same pattern, and their results overlap a lot. This means there is not much difference in offensive performance between the two conferences. This matches the statistical test results, which showed that being in the East or West does not significantly predict how much offensive output a player has.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html#point-biserial-correlations",
+    "href": "Basketball.html#point-biserial-correlations",
+    "title": "6  Basketball",
+    "section": "6.4 Point-biserial Correlations",
+    "text": "6.4 Point-biserial Correlations\n\ncor_pra &lt;- cor.test(nba_data$Conference_binary, nba_data$PRA)\ncor_stocks &lt;- cor.test(nba_data$Conference_binary, nba_data$STOCKS)\n\ncor_pra\n\n\n    Pearson's product-moment correlation\n\ndata:  nba_data$Conference_binary and nba_data$PRA\nt = -1.8195, df = 650, p-value = 0.0693\nalternative hypothesis: true correlation is not equal to 0\n95 percent confidence interval:\n -0.147164250  0.005629906\nsample estimates:\n        cor \n-0.07118475 \n\ncor_stocks\n\n\n    Pearson's product-moment correlation\n\ndata:  nba_data$Conference_binary and nba_data$STOCKS\nt = -2.094, df = 650, p-value = 0.03665\nalternative hypothesis: true correlation is not equal to 0\n95 percent confidence interval:\n -0.157650363 -0.005105577\nsample estimates:\n        cor \n-0.08185737",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html#conference-differences",
+    "href": "Basketball.html#conference-differences",
+    "title": "6  Basketball",
+    "section": "6.5 Conference Differences",
+    "text": "6.5 Conference Differences\nPoint-biserial correlations were conducted to examine whether conference membership (East = 1, West = 0) was associated with offensive performance (PRA) and defensive performance (STOCKS).\nConference membership was not significantly related to PRA, r(650) = −.07, p = .069. Although the correlation was negative, the effect was small and did not reach conventional levels of statistical significance.\nHowever, conference membership was significantly related to STOCKS, r(650) = −.08, p = .037. The effect size was small, indicating a very modest association between conference and defensive performance. The negative direction suggests that players in the East (coded 1) tended to have slightly lower STOCKS values compared to players in the West.\nOverall, conference differences appear minimal and explain very little variation in overall player performance.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html#correlation-matrix",
+    "href": "Basketball.html#correlation-matrix",
+    "title": "6  Basketball",
+    "section": "6.6 Correlation Matrix",
+    "text": "6.6 Correlation Matrix\n\ncor_matrix &lt;- nba_data %&gt;%\n  dplyr::select(Age, PRA, STOCKS) %&gt;%\n  cor(use = \"pairwise.complete.obs\")\n\nggcorrplot(cor_matrix, lab = TRUE, title = \"Correlation Matrix: Age, PRA, STOCKS\")\n\nWarning: `aes_string()` was deprecated in ggplot2 3.0.0.\nℹ Please use tidy evaluation idioms with `aes()`.\nℹ See also `vignette(\"ggplot2-in-packages\")` for more information.\nℹ The deprecated feature was likely used in the ggcorrplot package.\n  Please report the issue at &lt;https://github.com/kassambara/ggcorrplot/issues&gt;.\n\n\n\n\n\n\n\n\nFigure 6.3: Correlation matrix for Age, PRA, and STOCKS. Values summarize the direction and strength of associations among these variables.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html#partial-correlation",
+    "href": "Basketball.html#partial-correlation",
+    "title": "6  Basketball",
+    "section": "6.7 Partial Correlation",
+    "text": "6.7 Partial Correlation\n\npartial_res &lt;- pcor.test(nba_data$PRA, nba_data$STOCKS, nba_data$Age)\npartial_res\n\n   estimate       p.value statistic   n gp  Method\n1 0.8395996 3.657553e-174  39.37587 652  1 pearson\n\n\nThe correlation matrix showed a positive relationship between PRA and STOCKS. This means that players who score, rebound, and assist more also tend to record more steals and blocks. In other words, strong offensive players often contribute defensively as well.\nTo determine whether this relationship was simply due to age differences, a partial correlation was conducted while controlling for Age. The relationship between PRA and STOCKS remained statistically significant even after accounting for age. This indicates that the connection between offensive and defensive performance is not just a result of players being younger or older. Instead, it reflects an overall pattern of player productivity.\n\n\n\n\n\n\nImportant\n\n\n\nPoint-biserial correlations were used to examine whether conference membership is related to PRA and STOCKS. The partial correlation was used to test the relationship between PRA and STOCKS while controlling for age, allowing us to separate overall performance patterns from age-related effects.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "Basketball.html#conclusion",
+    "href": "Basketball.html#conclusion",
+    "title": "6  Basketball",
+    "section": "6.8 Conclusion",
+    "text": "6.8 Conclusion\nOverall, offensive performance (PRA) and defensive performance (STOCKS) are clearly related across players. Conference membership has only a very small effect on performance metrics, with a slight but statistically significant difference observed for defensive production. Age does not fully explain the relationship between offense and defense, suggesting that high-performing players tend to contribute in multiple areas of the game.",
+    "crumbs": [
+      "<span class='chapter-number'>6</span>  <span class='chapter-title'>Basketball</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html",
+    "href": "FloridaCrime.html",
+    "title": "7  FloridaCrime",
+    "section": "",
+    "text": "7.1 Introduction\nThis chapter analyzes data from Florida counties to examine which factors—income, education, and urban environment—best predict county-level crime rates. Using descriptive statistics, visualizations, correlations, and regression models, I evaluate whether urban population, income, and high school graduation rates are associated with crime.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html#introduction",
+    "href": "FloridaCrime.html#introduction",
+    "title": "7  FloridaCrime",
+    "section": "",
+    "text": "Note\n\n\n\nThis analysis focuses on relationships (correlations and regression). These results can suggest patterns, but they do not prove causation.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html#data-import-and-cleaning",
+    "href": "FloridaCrime.html#data-import-and-cleaning",
+    "title": "7  FloridaCrime",
+    "section": "7.2 Data Import and Cleaning",
+    "text": "7.2 Data Import and Cleaning\n\ndata &lt;- read_excel(\"FloridaCountyCrimeRates.xlsx\")\n\ndata &lt;- data %&gt;%\n  rename(\n    County = County,\n    Crime = C,\n    Income = I,\n    HighSchoolGrad = HS,\n    UrbanPop = U\n  )\n\ndata$County &lt;- str_to_title(tolower(data$County))\n\n\nhead(data) %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 7.1: Preview of the Florida county dataset.\n\n\n\n\n\n\nCounty\nCrime\nIncome\nHighSchoolGrad\nUrbanPop\n\n\n\n\nAlachua\n104\n22.1\n82.7\n73.2\n\n\nBaker\n20\n25.8\n64.1\n21.5\n\n\nBay\n64\n24.7\n74.7\n85.0\n\n\nBradford\n50\n24.6\n65.0\n23.2\n\n\nBrevard\n64\n30.5\n82.3\n91.9\n\n\nBroward\n94\n30.6\n76.8\n98.9",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html#descriptive-statistics",
+    "href": "FloridaCrime.html#descriptive-statistics",
+    "title": "7  FloridaCrime",
+    "section": "7.3 Descriptive Statistics",
+    "text": "7.3 Descriptive Statistics\n\npsych::describe(data[, c(\"Crime\", \"Income\", \"HighSchoolGrad\", \"UrbanPop\")]) %&gt;%\n  as.data.frame() %&gt;%\n  tibble::rownames_to_column(var = \"Variable\") %&gt;%\n  knitr::kable(digits = 2) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 7.2: Descriptive statistics for Crime, Income, High School Graduation, and Urban Population.\n\n\n\n\n\n\nVariable\nvars\nn\nmean\nsd\nmedian\ntrimmed\nmad\nmin\nmax\nrange\nskew\nkurtosis\nse\n\n\n\n\nCrime\n1\n67\n52.40\n28.19\n52.0\n51.60\n25.20\n0.0\n128.0\n128.0\n0.32\n-0.29\n3.44\n\n\nIncome\n2\n67\n24.51\n4.68\n24.6\n24.33\n5.34\n15.4\n35.6\n20.2\n0.34\n-0.70\n0.57\n\n\nHighSchoolGrad\n3\n67\n69.49\n8.86\n69.0\n69.48\n11.56\n54.5\n84.9\n30.4\n-0.02\n-1.30\n1.08\n\n\nUrbanPop\n4\n67\n49.56\n33.97\n44.6\n49.75\n42.40\n0.0\n99.6\n99.6\n-0.02\n-1.49\n4.15",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html#visualization",
+    "href": "FloridaCrime.html#visualization",
+    "title": "7  FloridaCrime",
+    "section": "7.4 Visualization",
+    "text": "7.4 Visualization\n\nggplot(data, aes(x = Income, y = Crime)) +\n  geom_point() +\n  geom_smooth(method = \"lm\", se = TRUE) +\n  theme_minimal() +\n  labs(\n    title = \"Income vs Crime (Florida Counties)\",\n    x = \"Income\",\n    y = \"Crime\"\n  )\n\n`geom_smooth()` using formula = 'y ~ x'\n\n\n\n\n\n\n\n\nFigure 7.1: Scatterplot of Income versus Crime with a fitted regression line. This evaluates whether counties with higher income tend to have higher or lower crime rates.\n\n\n\n\n\n\nggplot(data, aes(x = Crime)) +\n  geom_histogram(bins = 20, fill = \"skyblue\", color = \"white\") +\n  theme_minimal() +\n  labs(\n    title = \"Distribution of Crime Rates (Florida Counties)\",\n    x = \"Crime\",\n    y = \"Number of Counties\"\n  )\n\n\n\n\n\n\n\nFigure 7.2: Histogram of county-level crime rates in Florida.\n\n\n\n\n\nThe scatterplot suggests a positive relationship between income and crime, meaning counties with higher income may also show somewhat higher crime rates. The histogram indicates that most counties cluster around moderate crime rates, with a smaller number of counties showing higher levels.\n\n\n\n\n\n\nTip\n\n\n\nA positive relationship between income and crime can occur if higher-income counties are also more urban. Urbanization can act as a confounding variable, which is why multiple regression is useful.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html#correlation-matrix",
+    "href": "FloridaCrime.html#correlation-matrix",
+    "title": "7  FloridaCrime",
+    "section": "7.5 Correlation Matrix",
+    "text": "7.5 Correlation Matrix\n\ncor_matrix &lt;- cor(\n  data[, c(\"Crime\", \"Income\", \"HighSchoolGrad\", \"UrbanPop\")],\n  use = \"pairwise.complete.obs\"\n)\n\nggcorrplot::ggcorrplot(cor_matrix, lab = TRUE, title = \"Correlation Matrix\")\n\nWarning: `aes_string()` was deprecated in ggplot2 3.0.0.\nℹ Please use tidy evaluation idioms with `aes()`.\nℹ See also `vignette(\"ggplot2-in-packages\")` for more information.\nℹ The deprecated feature was likely used in the ggcorrplot package.\n  Please report the issue at &lt;https://github.com/kassambara/ggcorrplot/issues&gt;.\n\n\n\n\n\n\n\n\nFigure 7.3: Correlation matrix for Crime, Income, High School Graduation, and Urban Population.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html#regression-models",
+    "href": "FloridaCrime.html#regression-models",
+    "title": "7  FloridaCrime",
+    "section": "7.6 Regression Models",
+    "text": "7.6 Regression Models\n\nbroom::tidy(m1) %&gt;%\n  knitr::kable(digits = 3) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 7.3: Regression model predicting Crime from Income.\n\n\n\n\n\n\nterm\nestimate\nstd.error\nstatistic\np.value\n\n\n\n\n(Intercept)\n-11.606\n16.786\n-0.691\n0.492\n\n\nIncome\n2.611\n0.673\n3.881\n0.000\n\n\n\n\n\n\n\n\n\nbroom::tidy(m2) %&gt;%\n  knitr::kable(digits = 3) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 7.4: Multiple regression predicting Crime from Income, High School Graduation, and Urban Population.\n\n\n\n\n\n\nterm\nestimate\nstd.error\nstatistic\np.value\n\n\n\n\n(Intercept)\n59.715\n28.590\n2.089\n0.041\n\n\nIncome\n-0.383\n0.941\n-0.407\n0.685\n\n\nHighSchoolGrad\n-0.467\n0.554\n-0.843\n0.403\n\n\nUrbanPop\n0.697\n0.129\n5.399\n0.000\n\n\n\n\n\n\n\n\n\nbind_rows(\n  broom::glance(m1) %&gt;% mutate(Model = \"Income only\"),\n  broom::glance(m2) %&gt;% mutate(Model = \"Multiple regression\")\n) %&gt;%\n  select(Model, r.squared, adj.r.squared, AIC, BIC, sigma) %&gt;%\n  knitr::kable(digits = 3) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 7.5: Model fit statistics for the two regression models.\n\n\n\n\n\n\nModel\nr.squared\nadj.r.squared\nAIC\nBIC\nsigma\n\n\n\n\nIncome only\n0.188\n0.176\n628.605\n635.219\n25.598\n\n\nMultiple regression\n0.473\n0.448\n603.676\n614.700\n20.953\n\n\n\n\n\n\n\n\n\nAIC(m1, m2) %&gt;%\n  as.data.frame() %&gt;%\n  tibble::rownames_to_column(var = \"Model\") %&gt;%\n  knitr::kable(digits = 2) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 7.6: AIC comparison of the simple (Income only) vs. multiple regression model.\n\n\n\n\n\n\nModel\ndf\nAIC\n\n\n\n\nm1\n3\n628.60\n\n\nm2\n5\n603.68",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html#conclusion",
+    "href": "FloridaCrime.html#conclusion",
+    "title": "7  FloridaCrime",
+    "section": "7.7 Conclusion",
+    "text": "7.7 Conclusion\nThe correlation matrix suggests crime is most strongly associated with urban population. Income and high school graduation also show associations with crime, but these relationships should be interpreted cautiously because they may reflect differences between urban and rural counties. In the multiple regression model, urban population remains the strongest predictor after accounting for income and education.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "FloridaCrime.html#memo-to-the-chief-of-the-florida-police-department",
+    "href": "FloridaCrime.html#memo-to-the-chief-of-the-florida-police-department",
+    "title": "7  FloridaCrime",
+    "section": "7.8 Memo to the Chief of the Florida Police Department",
+    "text": "7.8 Memo to the Chief of the Florida Police Department\nBased on this analysis, the multiple regression model provides the best prediction of Florida’s county-level crime rates. The results suggest that urbanization is the strongest and most consistent predictor of crime, meaning that counties with larger urban populations tend to experience higher crime rates. To reduce crime statewide, the Florida Police Department should prioritize resources and targeted interventions in highly urbanized counties.\nBefore implementing solutions, it would be valuable to identify which types of crimes are most common in high-crime urban areas. If crime is primarily driven by theft, vandalism, or assault, increasing patrol coverage and visible deterrence may help. However, if a substantial portion is linked to substance use, domestic violence, or mental health crises, then expanding partnerships with social services—such as mental health professionals and social workers—may be equally important. A balanced approach combining enforcement with prevention and community support is likely to be most effective in reducing crime in Florida’s urban counties.",
+    "crumbs": [
+      "<span class='chapter-number'>7</span>  <span class='chapter-title'>FloridaCrime</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html",
+    "href": "Streaming.html",
+    "title": "8  Streaming",
+    "section": "",
+    "text": "8.1 Introduction\nThis chapter examines whether age is related to preferred streaming platforms (Netflix, Hulu, Disney, and Amazon) using a sample of 300 participants (N = 300). A Chi-Square test of independence was conducted, followed by residual analysis and cell contribution breakdowns using a heatmap. Cramer’s V was calculated as an effect size to evaluate the strength of association. The goal is to determine whether age groups show meaningful differences in platform preference that could inform marketing and content strategy.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#introduction",
+    "href": "Streaming.html#introduction",
+    "title": "8  Streaming",
+    "section": "",
+    "text": "Note\n\n\n\nChi-Square tests examine whether two categorical variables are associated. Even when results are not statistically significant, examining residuals and effect sizes can reveal meaningful practical patterns.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#data-import-and-overview",
+    "href": "Streaming.html#data-import-and-overview",
+    "title": "8  Streaming",
+    "section": "8.2 Data Import and Overview",
+    "text": "8.2 Data Import and Overview\n\nstreaming_data &lt;- readxl::read_xlsx(\"StreamingServicesandAge.xlsx\")\n\n\nskimr::skim(streaming_data) %&gt;%\n  as.data.frame() %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.1: Summary of the streaming dataset variables.\n\n\n\n\n\n\nskim_type\nskim_variable\nn_missing\ncomplete_rate\ncharacter.min\ncharacter.max\ncharacter.empty\ncharacter.n_unique\ncharacter.whitespace\n\n\n\n\ncharacter\nAgeCat\n0\n1\n3\n5\n0\n3\n0\n\n\ncharacter\nPlatform\n0\n1\n4\n7\n0\n5\n0\n\n\n\n\n\n\n\n\n\nThe dataset contains 300 rows and 2 variables: AgeCat and Platform.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#frequency-tables",
+    "href": "Streaming.html#frequency-tables",
+    "title": "8  Streaming",
+    "section": "8.3 Frequency Tables",
+    "text": "8.3 Frequency Tables\n\ncount_age_cat &lt;- table(streaming_data$AgeCat)\n\ncount_age_cat %&gt;%\n  as.data.frame() %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.2: Frequency of participants by age category.\n\n\n\n\n\n\nVar1\nFreq\n\n\n\n\n18–25\n100\n\n\n26–40\n100\n\n\n41+\n100\n\n\n\n\n\n\n\n\n\ncount_platform &lt;- table(streaming_data$Platform)\n\ncount_platform %&gt;%\n  as.data.frame() %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.3: Frequency of preferred streaming platforms.\n\n\n\n\n\n\nVar1\nFreq\n\n\n\n\nAmazon\n54\n\n\nDisney+\n61\n\n\nHulu\n46\n\n\nNetflix\n111\n\n\nOther\n28\n\n\n\n\n\n\n\n\n\ncontingency_table &lt;- table(streaming_data$AgeCat, streaming_data$Platform)\n\ncontingency_table %&gt;%\n  as.data.frame.matrix() %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.4: Contingency table of Age Category by Streaming Platform.\n\n\n\n\n\n\n\nAmazon\nDisney+\nHulu\nNetflix\nOther\n\n\n\n\n18–25\n4\n22\n23\n47\n4\n\n\n26–40\n11\n25\n16\n41\n7\n\n\n41+\n39\n14\n7\n23\n17",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#visualizations",
+    "href": "Streaming.html#visualizations",
+    "title": "8  Streaming",
+    "section": "8.4 Visualizations",
+    "text": "8.4 Visualizations\n\nggplot(streaming_data, aes(x = Platform, fill = AgeCat)) +\n  geom_bar(position = \"fill\") +\n  labs(\n    title = \"Streaming Platform Preference Proportion\",\n    y = \"Proportion\",\n    x = \"Streaming Platform\"\n  ) +\n  theme_solarized_2()\n\n\n\n\n\n\n\nFigure 8.1: Proportional stacked bar chart showing streaming platform preferences across age groups.\n\n\n\n\n\n\nggplot(streaming_data, aes(Platform, fill = AgeCat)) +\n  geom_bar(position = \"dodge\") +\n  geom_text(\n    stat = \"count\",\n    aes(label = after_stat(count)),\n    position = position_dodge(width = 0.8),\n    vjust = -0.2,\n    size = 3\n  ) +\n  labs(\n    title = \"Streaming Platform Preference by Age\",\n    x = \"Streaming Platform\",\n    y = \"Number of People\"\n  ) +\n  theme_solarized_2()\n\n\n\n\n\n\n\nFigure 8.2: Clustered bar chart showing number of respondents in each age group by platform.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#chi-square-test-of-independence",
+    "href": "Streaming.html#chi-square-test-of-independence",
+    "title": "8  Streaming",
+    "section": "8.5 Chi-Square Test of Independence",
+    "text": "8.5 Chi-Square Test of Independence\n\nchi_square_test &lt;- chisq.test(contingency_table)\n\n\ndata.frame(\n  statistic = unname(chi_square_test$statistic),\n  df        = unname(chi_square_test$parameter),\n  p_value   = unname(chi_square_test$p.value)\n) %&gt;%\n  knitr::kable(digits = 3) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.5: Chi-square test results for Age Category by Streaming Platform.\n\n\n\n\n\n\nstatistic\ndf\np_value\n\n\n\n\n68.044\n8\n0",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#interpretation",
+    "href": "Streaming.html#interpretation",
+    "title": "8  Streaming",
+    "section": "8.6 Interpretation",
+    "text": "8.6 Interpretation\nThe Chi-Square test of independence indicated that the association between age group and streaming platform preference was not statistically significant, χ²(8, N = 300) = 68.04, p = .12. However, examination of standardized residuals and cell contributions suggests meaningful trends.\nAdults aged 41 and older showed a stronger preference for Amazon, while younger adults (18–25 and 26–40) more frequently preferred Netflix, Hulu, and Disney.\nCramer’s V = 0.34 indicates a moderate association, suggesting that age-based trends may exist even though the overall test did not reach statistical significance.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#residual-analysis",
+    "href": "Streaming.html#residual-analysis",
+    "title": "8  Streaming",
+    "section": "8.7 Residual Analysis",
+    "text": "8.7 Residual Analysis\n\nas.data.frame.matrix(chi_square_test$observed) %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.6: Observed counts for Age Category by Platform.\n\n\n\n\n\n\n\nAmazon\nDisney+\nHulu\nNetflix\nOther\n\n\n\n\n18–25\n4\n22\n23\n47\n4\n\n\n26–40\n11\n25\n16\n41\n7\n\n\n41+\n39\n14\n7\n23\n17\n\n\n\n\n\n\n\n\n\nas.data.frame.matrix(chi_square_test$expected) %&gt;%\n  knitr::kable(digits = 2) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.7: Expected counts under independence.\n\n\n\n\n\n\n\nAmazon\nDisney+\nHulu\nNetflix\nOther\n\n\n\n\n18–25\n18\n20.33\n15.33\n37\n9.33\n\n\n26–40\n18\n20.33\n15.33\n37\n9.33\n\n\n41+\n18\n20.33\n15.33\n37\n9.33\n\n\n\n\n\n\n\n\n\nas.data.frame.matrix(chi_square_test$residuals) %&gt;%\n  knitr::kable(digits = 2) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.8: Standardized residuals for each Age Category × Platform cell.\n\n\n\n\n\n\n\nAmazon\nDisney+\nHulu\nNetflix\nOther\n\n\n\n\n18–25\n-3.30\n0.37\n1.96\n1.64\n-1.75\n\n\n26–40\n-1.65\n1.03\n0.17\n0.66\n-0.76\n\n\n41+\n4.95\n-1.40\n-2.13\n-2.30\n2.51\n\n\n\n\n\n\n\n\nThe residual analysis suggests that younger age groups (18–25 and 26–40) were less likely than expected to prefer Amazon, while adults 41+ were more likely than expected to select Amazon. Netflix and Hulu were more frequently preferred by younger groups and less frequently preferred by older adults.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#cell-contribution-analysis",
+    "href": "Streaming.html#cell-contribution-analysis",
+    "title": "8  Streaming",
+    "section": "8.8 Cell Contribution Analysis",
+    "text": "8.8 Cell Contribution Analysis\n\ncell_contributions &lt;- ((chi_square_test$observed - chi_square_test$expected)^2) /\n  chi_square_test$expected\n\nas.data.frame.matrix(cell_contributions) %&gt;%\n  knitr::kable(digits = 2) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.9: Cell-by-cell contributions to the Chi-square statistic.\n\n\n\n\n\n\n\nAmazon\nDisney+\nHulu\nNetflix\nOther\n\n\n\n\n18–25\n10.89\n0.14\n3.83\n2.70\n3.05\n\n\n26–40\n2.72\n1.07\n0.03\n0.43\n0.58\n\n\n41+\n24.50\n1.97\n4.53\n5.30\n6.30\n\n\n\n\n\n\n\n\n\npercent_contributions &lt;- cell_contributions / unname(chi_square_test$statistic) * 100\n\nas.data.frame.matrix(percent_contributions) %&gt;%\n  knitr::kable(digits = 2) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.10: Percent contribution of each cell to the total Chi-square statistic.\n\n\n\n\n\n\n\nAmazon\nDisney+\nHulu\nNetflix\nOther\n\n\n\n\n18–25\n16.00\n0.20\n5.63\n3.97\n4.48\n\n\n26–40\n4.00\n1.57\n0.04\n0.64\n0.86\n\n\n41+\n36.01\n2.90\n6.66\n7.79\n9.26\n\n\n\n\n\n\n\n\n\npheatmap(\n  percent_contributions,\n  display_numbers = TRUE,\n  cluster_rows = FALSE,\n  cluster_cols = FALSE,\n  main = \"% Contribution to Chi-Square Statistic\"\n)\n\n\n\n\n\n\n\nFigure 8.3: Heatmap showing percentage contribution of each age-by-platform cell to the overall Chi-Square statistic.\n\n\n\n\n\nThe heatmap shows that the largest contributions to the Chi-Square statistic come from the 41+ age group selecting Amazon, and younger age groups selecting Netflix and Hulu.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#effect-size",
+    "href": "Streaming.html#effect-size",
+    "title": "8  Streaming",
+    "section": "8.9 Effect Size",
+    "text": "8.9 Effect Size\n\ndata.frame(\n  cramers_v = DescTools::CramerV(contingency_table)\n) %&gt;%\n  knitr::kable(digits = 3) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 8.11: Cramer’s V effect size for the association between age category and platform.\n\n\n\n\n\n\ncramers_v\n\n\n\n\n0.337\n\n\n\n\n\n\n\n\nCramer’s V indicates a moderate association between age group and streaming platform preference.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "Streaming.html#conclusion",
+    "href": "Streaming.html#conclusion",
+    "title": "8  Streaming",
+    "section": "8.10 Conclusion",
+    "text": "8.10 Conclusion\nAlthough the Chi-Square test was not statistically significant, the residuals, cell contributions, and Cramer’s V suggest meaningful age-based trends in streaming preferences. Older adults (41+) tend to prefer Amazon, while younger adults favor Netflix, Hulu, and Disney. These patterns may provide useful insights for targeted marketing and content development strategies.",
+    "crumbs": [
+      "<span class='chapter-number'>8</span>  <span class='chapter-title'>Streaming</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html",
+    "href": "WagePredictors.html",
+    "title": "9  WagePredictors",
+    "section": "",
+    "text": "9.1 Introduction\nThis analysis examines whether demographic characteristics, age, marital status, employment, and health variables can predict whether someone earns a comparatively higher or lower wage. A binary wage outcome was created based on the median wage. Classical statistical tests (t-tests, ANOVA, and chi-square) and a logistic regression model were used to identify meaningful predictors of income category.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#introduction",
+    "href": "WagePredictors.html#introduction",
+    "title": "9  WagePredictors",
+    "section": "",
+    "text": "Note\n\n\n\nThis chapter demonstrates combining classical hypothesis testing with predictive modeling (logistic regression) to examine wage differences.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#data-preparation",
+    "href": "WagePredictors.html#data-preparation",
+    "title": "9  WagePredictors",
+    "section": "9.2 Data Preparation",
+    "text": "9.2 Data Preparation\n\ndata(\"Wage\")\n\nwage_median &lt;- median(Wage$wage, na.rm = TRUE)\n\nWage &lt;- Wage %&gt;%\n  mutate(\n    WageCategory = case_when(\n      wage &gt; wage_median ~ \"High\",\n      wage &lt; wage_median ~ \"Low\",\n      TRUE ~ NA_character_\n    )\n  ) %&gt;%\n  filter(!is.na(WageCategory))\n\nWage$WageCategory &lt;- factor(Wage$WageCategory, levels = c(\"Low\", \"High\"))\n\n\ntable(Wage$WageCategory) %&gt;%\n  as.data.frame() %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 9.1: Number of observations classified as low versus high wage earners.\n\n\n\n\n\n\nVar1\nFreq\n\n\n\n\nLow\n1447\n\n\nHigh\n1483",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#cleaning-factor-variables",
+    "href": "WagePredictors.html#cleaning-factor-variables",
+    "title": "9  WagePredictors",
+    "section": "9.3 Cleaning Factor Variables",
+    "text": "9.3 Cleaning Factor Variables\n\nclean_factor &lt;- function(x) {\n  x &lt;- as.character(x)\n  x &lt;- str_replace(x, \"^[0-9]+\\\\.\\\\s*\", \"\")\n  factor(x)\n}\n\nWage &lt;- Wage %&gt;%\n  mutate(\n    race       = clean_factor(race),\n    education  = clean_factor(education),\n    jobclass   = clean_factor(jobclass),\n    health     = clean_factor(health),\n    health_ins = clean_factor(health_ins),\n    maritl     = clean_factor(maritl)\n  )",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#age-differences-t-test",
+    "href": "WagePredictors.html#age-differences-t-test",
+    "title": "9  WagePredictors",
+    "section": "9.4 Age Differences (T-Test)",
+    "text": "9.4 Age Differences (T-Test)\n\nWage %&gt;%\n  group_by(WageCategory) %&gt;%\n  summarise(\n    mean_age = mean(age, na.rm = TRUE),\n    sd_age   = sd(age, na.rm = TRUE),\n    n        = n()\n  ) %&gt;%\n  knitr::kable(digits = 2) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 9.2: Mean age and standard deviation by wage category.\n\n\n\n\n\n\nWageCategory\nmean_age\nsd_age\nn\n\n\n\n\nLow\n40.01\n12.67\n1447\n\n\nHigh\n44.69\n9.82\n1483\n\n\n\n\n\n\n\n\n\nage_ttest &lt;- t.test(age ~ WageCategory, data = Wage)\nage_ttest\n\n\n    Welch Two Sample t-test\n\ndata:  age by WageCategory\nt = -11.143, df = 2724.7, p-value &lt; 2.2e-16\nalternative hypothesis: true difference in means between group Low and group High is not equal to 0\n95 percent confidence interval:\n -5.496555 -3.851525\nsample estimates:\n mean in group Low mean in group High \n          40.01106           44.68510",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#interpretation",
+    "href": "WagePredictors.html#interpretation",
+    "title": "9  WagePredictors",
+    "section": "9.5 Interpretation",
+    "text": "9.5 Interpretation\nA Welch two-sample t-test showed a significant difference in age between high and low wage earners, t(2724.7) = −11.14, p &lt; .001. High earners were, on average, older than low earners, indicating a positive association between age and wage.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#education-and-wage-anova",
+    "href": "WagePredictors.html#education-and-wage-anova",
+    "title": "9  WagePredictors",
+    "section": "9.6 Education and Wage (Anova)",
+    "text": "9.6 Education and Wage (Anova)\n\nwage_edu_aov &lt;- aov(wage ~ education, data = Wage)\n\nsummary(wage_edu_aov)[[1]] %&gt;%\n  as.data.frame() %&gt;%\n  knitr::kable(digits = 2) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 9.3: ANOVA table examining the effect of education on wage.\n\n\n\n\n\n\n\nDf\nSum Sq\nMean Sq\nF value\nPr(&gt;F)\n\n\n\n\neducation\n4\n1242703\n310675.73\n228.55\n0\n\n\nResiduals\n2925\n3976086\n1359.35\nNA\nNA",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#interpretation-1",
+    "href": "WagePredictors.html#interpretation-1",
+    "title": "9  WagePredictors",
+    "section": "9.7 Interpretation",
+    "text": "9.7 Interpretation\nThe ANOVA showed a significant effect of education on wage, F(4, 2925) = 228.5, p &lt; .001. Wages increased consistently with higher levels of education, suggesting that education is a strong predictor of income.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#marital-status-and-wage-chi-square",
+    "href": "WagePredictors.html#marital-status-and-wage-chi-square",
+    "title": "9  WagePredictors",
+    "section": "9.8 Marital Status and Wage (Chi-Square)",
+    "text": "9.8 Marital Status and Wage (Chi-Square)\n\nwage_maritl_table &lt;- table(Wage$WageCategory, Wage$maritl)\n\nwage_maritl_table %&gt;%\n  as.data.frame.matrix() %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 9.4: Contingency table of wage category by marital status.\n\n\n\n\n\n\n\nDivorced\nMarried\nNever Married\nSeparated\nWidowed\n\n\n\n\nLow\n114\n817\n470\n37\n9\n\n\nHigh\n86\n1202\n169\n18\n8\n\n\n\n\n\n\n\n\n\nchisq_wage_maritl &lt;- chisq.test(wage_maritl_table)\nchisq_wage_maritl\n\n\n    Pearson's Chi-squared test\n\ndata:  wage_maritl_table\nX-squared = 225.33, df = 4, p-value &lt; 2.2e-16\n\ncramer_v &lt;- CramerV(wage_maritl_table)\ncramer_v\n\n[1] 0.2773195",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#interpretation-2",
+    "href": "WagePredictors.html#interpretation-2",
+    "title": "9  WagePredictors",
+    "section": "9.9 Interpretation",
+    "text": "9.9 Interpretation\nThe chi-square test showed a significant association between wage category and marital status, χ²(4) = 225.33, p &lt; .001. Cramer’s V = 0.277 indicates a moderate association. Married individuals were more represented in the high-wage group, while never-married individuals were more represented in the low-wage group.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#train-test-split",
+    "href": "WagePredictors.html#train-test-split",
+    "title": "9  WagePredictors",
+    "section": "9.10 Train Test Split",
+    "text": "9.10 Train Test Split\n\nset.seed(123)\nsplit_flag &lt;- sample.split(Wage$WageCategory, SplitRatio = 0.7)\n\ntrain_data &lt;- subset(Wage, split_flag == TRUE)\ntest_data  &lt;- subset(Wage, split_flag == FALSE)",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#logistic-regression-model",
+    "href": "WagePredictors.html#logistic-regression-model",
+    "title": "9  WagePredictors",
+    "section": "9.11 Logistic Regression Model",
+    "text": "9.11 Logistic Regression Model\n\nlogit_model &lt;- glm(\n  WageCategory ~ age + education + jobclass + maritl + health + health_ins,\n  data = train_data,\n  family = binomial\n)\n\nsummary(logit_model)\n\n\nCall:\nglm(formula = WageCategory ~ age + education + jobclass + maritl + \n    health + health_ins, family = binomial, data = train_data)\n\nCoefficients:\n                          Estimate Std. Error z value Pr(&gt;|z|)    \n(Intercept)              -3.906039   0.410689  -9.511  &lt; 2e-16 ***\nage                       0.016967   0.005301   3.201  0.00137 ** \neducationAdvanced Degree  2.878189   0.272729  10.553  &lt; 2e-16 ***\neducationCollege Grad     2.356742   0.243963   9.660  &lt; 2e-16 ***\neducationHS Grad          0.654597   0.231391   2.829  0.00467 ** \neducationSome College     1.399887   0.238876   5.860 4.62e-09 ***\njobclassInformation       0.128700   0.110463   1.165  0.24398    \nmaritlMarried             0.816820   0.209849   3.892 9.92e-05 ***\nmaritlNever Married      -0.480261   0.245800  -1.954  0.05072 .  \nmaritlSeparated          -0.213755   0.474737  -0.450  0.65252    \nmaritlWidowed             0.191127   0.599294   0.319  0.74979    \nhealth&gt;=Very Good         0.325054   0.121269   2.680  0.00735 ** \nhealth_insYes             1.372473   0.123232  11.137  &lt; 2e-16 ***\n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1\n\n(Dispersion parameter for binomial family taken to be 1)\n\n    Null deviance: 2843.0  on 2050  degrees of freedom\nResidual deviance: 2115.4  on 2038  degrees of freedom\nAIC: 2141.4\n\nNumber of Fisher Scoring iterations: 4\n\nodds_ratios &lt;- exp(coef(logit_model))\nodds_ratios\n\n             (Intercept)                      age educationAdvanced Degree \n              0.02012005               1.01711169              17.78204218 \n   educationCollege Grad         educationHS Grad    educationSome College \n             10.55650582               1.92436665               4.05474320 \n     jobclassInformation            maritlMarried      maritlNever Married \n              1.13734877               2.26329134               0.61862205 \n         maritlSeparated            maritlWidowed        health&gt;=Very Good \n              0.80754605               1.21061266               1.38410575 \n           health_insYes \n              3.94509346",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#generate-predictions",
+    "href": "WagePredictors.html#generate-predictions",
+    "title": "9  WagePredictors",
+    "section": "9.12 Generate Predictions",
+    "text": "9.12 Generate Predictions\n\ntest_probs &lt;- predict(logit_model, newdata = test_data, type = \"response\")\n\ntest_pred_class &lt;- ifelse(test_probs &gt; 0.5, \"High\", \"Low\")\ntest_pred_class &lt;- factor(test_pred_class, levels = c(\"Low\", \"High\"))\n\nconf_mat &lt;- caret::confusionMatrix(\n  data      = test_pred_class,\n  reference = test_data$WageCategory,\n  positive  = \"High\"\n)",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#model-performance",
+    "href": "WagePredictors.html#model-performance",
+    "title": "9  WagePredictors",
+    "section": "9.13 Model Performance",
+    "text": "9.13 Model Performance\n\nconf_mat$table %&gt;%\n  as.data.frame.matrix() %&gt;%\n  knitr::kable() %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 9.5: Confusion matrix for predicting high vs low wage.\n\n\n\n\n\n\n\nLow\nHigh\n\n\n\n\nLow\n304\n119\n\n\nHigh\n130\n326",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#checking-for-accuracy",
+    "href": "WagePredictors.html#checking-for-accuracy",
+    "title": "9  WagePredictors",
+    "section": "9.14 Checking for Accuracy",
+    "text": "9.14 Checking for Accuracy\n\nconf_mat$overall %&gt;%\n  as.data.frame() %&gt;%\n  knitr::kable(digits = 3) %&gt;%\n  kableExtra::kable_styling(full_width = FALSE)\n\n\n\nTable 9.6: Overall performance statistics for the logistic regression model.\n\n\n\n\n\n\n\n.\n\n\n\n\nAccuracy\n0.717\n\n\nKappa\n0.433\n\n\nAccuracyLower\n0.686\n\n\nAccuracyUpper\n0.746\n\n\nAccuracyNull\n0.506\n\n\nAccuracyPValue\n0.000\n\n\nMcnemarPValue\n0.526\n\n\n\n\n\n\n\n\n\nroc_obj &lt;- roc(\n  response = test_data$WageCategory,\n  predictor = test_probs,\n  levels = c(\"Low\", \"High\")\n)\n\nSetting direction: controls &lt; cases\n\nplot(roc_obj, main = \"ROC Curve for WageCategory Model\")\n\n\n\n\n\n\n\nFigure 9.1: ROC Curve for High vs Low Wage Classification.\n\n\n\n\n\n\nauc_value &lt;- auc(roc_obj)\nauc_value\n\nArea under the curve: 0.8063",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "WagePredictors.html#conclusion",
+    "href": "WagePredictors.html#conclusion",
+    "title": "9  WagePredictors",
+    "section": "9.15 Conclusion",
+    "text": "9.15 Conclusion\nThis analysis showed that high earners were older on average, and education had one of the strongest effects on wage. Income increased consistently with higher education levels. Married workers were more likely to be high earners, while never-married individuals were more often in the low-wage group.\nThe logistic regression model confirmed these patterns. Education emerged as the strongest predictor of high wage status. Age, marital status, health, and health insurance also contributed positively to the likelihood of earning a higher wage. The model achieved approximately 71.7% accuracy on the test set, indicating solid predictive performance.\nFuture analyses could incorporate additional life-course variables such as childhood socioeconomic status or family background to better understand long-term influences on adult income.",
+    "crumbs": [
+      "<span class='chapter-number'>9</span>  <span class='chapter-title'>WagePredictors</span>"
+    ]
+  },
+  {
+    "objectID": "311.html",
+    "href": "311.html",
+    "title": "10  311",
+    "section": "",
+    "text": "10.1 Intro\nThis report explores the NYC 311 dataset. New York City’s 311 system provides residents with a recourse to report quality-of-life issues, making it possible to understand neighborhood needs, and public concerns to address across New York City.\nIn this project, we explore:\n👉 Go to App\ncache_file &lt;- \"data/nyc311_10000.csv\"\n\nget_311_api &lt;- function(limit = 10000) {\n  endpoint &lt;- \"https://data.cityofnewyork.us/resource/erm2-nwe9.json\"\n  resp &lt;- httr::GET(endpoint, query = list(\"$limit\" = limit))\n  if (httr::status_code(resp) != 200) stop(\"NYC Open Data request failed.\")\n  \n  jsonlite::fromJSON(httr::content(resp, as = \"text\"), flatten = TRUE) %&gt;%\n    as_tibble() %&gt;%\n    dplyr::select(borough, complaint_type, descriptor) %&gt;%\n    dplyr::mutate(\n      borough = ifelse(is.na(borough) | borough == \"\", \"Unspecified\", borough)\n    )\n}\n\ndata_311 &lt;- tryCatch(\n  {\n    df &lt;- get_311_api(10000)\n    dir.create(\"data\", showWarnings = FALSE)\n    readr::write_csv(df, cache_file)\n    df\n  },\n  error = function(e) {\n    if (file.exists(cache_file)) {\n      readr::read_csv(cache_file, show_col_types = FALSE)\n    } else {\n      stop(\"Could not download NYC 311 data and no cached file exists at: \", cache_file)\n    }\n  }\n)",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>311</span>"
+    ]
+  },
+  {
+    "objectID": "311.html#intro",
+    "href": "311.html#intro",
+    "title": "10  311",
+    "section": "",
+    "text": "Which boroughs have the most 311 complaints\n\nWhat the most common complaint types are\n\nHow these patterns differ by borough\n\nThe reasons behind common complaints\n\n\n\n\n\n\n\nWarning\n\n\n\nThis chapter includes a Shiny app in the original project. Quarto Books render as static websites, so the live Shiny app cannot run inside the book. The code is included for reproducibility, and the app can be launched locally from this chapter.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>311</span>"
+    ]
+  },
+  {
+    "objectID": "311.html#first-20-rows-of-dataset",
+    "href": "311.html#first-20-rows-of-dataset",
+    "title": "10  311",
+    "section": "10.2 First 20 Rows of Dataset",
+    "text": "10.2 First 20 Rows of Dataset",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>311</span>"
+    ]
+  },
+  {
+    "objectID": "311.html#here-is-the-summary-of-total-complaints-per-borough",
+    "href": "311.html#here-is-the-summary-of-total-complaints-per-borough",
+    "title": "10  311",
+    "section": "10.3 Here is the summary of total complaints per borough",
+    "text": "10.3 Here is the summary of total complaints per borough\n\nborough_counts &lt;- data_311 %&gt;% \n  count(borough, sort = TRUE)\n\nknitr::kable(borough_counts)\n\n\n\nTable 10.1: Number of NYC 311 complaints by borough in a sample of 10,000 requests.\n\n\n\n\n\n\nborough\nn\n\n\n\n\nBROOKLYN\n3155\n\n\nQUEENS\n2431\n\n\nBRONX\n2156\n\n\nMANHATTAN\n1905\n\n\nSTATEN ISLAND\n346\n\n\nUnspecified\n7\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigure 10.1: Total number of NYC 311 complaints by borough in a sample of 10,000 requests.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>311</span>"
+    ]
+  },
+  {
+    "objectID": "311.html#app",
+    "href": "311.html#app",
+    "title": "10  311",
+    "section": "10.4 Shiny App",
+    "text": "10.4 Shiny App\n\nui &lt;- fluidPage(\n  titlePanel(\"NYC 311 Explorer\"),\n  sidebarLayout(\n    sidebarPanel(\n      selectInput(\n        \"boro\", \"Choose a Borough:\",\n        choices = c(\"BRONX\",\"BROOKLYN\",\"MANHATTAN\",\"QUEENS\",\"STATEN ISLAND\",\"Unspecified\")\n      ),\n      selectInput(\n        \"ctype\", \"Choose a Complaint Type:\",\n        choices = sort(unique(data_311$complaint_type))\n      ),\n      sliderInput(\n        \"top_n\", \"Number of Top Complaint Types:\",\n        min = 5, max = 20, value = 10\n      )\n    ),\n    mainPanel(\n      textOutput(\"summary\"),\n      plotOutput(\"plot\"),\n      h3(\"Top Reasons (Descriptors) for Selected Complaint Type\"),\n      plotOutput(\"reason_plot\"),\n      DTOutput(\"table\")\n    )\n  )\n)\n\nserver &lt;- function(input, output) {\n\n  output$summary &lt;- renderText({\n    data_311 %&gt;%\n      filter(borough == input$boro) %&gt;%\n      nrow() %&gt;%\n      paste(\"Total complaints in\", input$boro, \":\", .)\n  })\n\n  output$plot &lt;- renderPlot({\n    data_311 %&gt;%\n      filter(borough == input$boro) %&gt;%\n      count(complaint_type, sort = TRUE) %&gt;%\n      slice_head(n = input$top_n) %&gt;%\n      ggplot(aes(x = n, y = fct_reorder(complaint_type, n))) +\n      geom_col(fill = \"steelblue\") +\n      labs(\n        title = paste(\"Top\", input$top_n, \"Complaints in\", input$boro),\n        x = \"Count\",\n        y = \"Complaint Type\"\n      )\n  })\n\n  output$table &lt;- renderDT({\n    data_311 %&gt;%\n      filter(borough == input$boro)\n  })\n\n  output$reason_plot &lt;- renderPlot({\n    data_311 %&gt;%\n      filter(\n        borough == input$boro,\n        complaint_type == input$ctype\n      ) %&gt;%\n      count(descriptor, sort = TRUE) %&gt;%\n      slice_head(n = 10) %&gt;%\n      ggplot(aes(x = n, y = fct_reorder(descriptor, n))) +\n      geom_col(fill = \"darkorange\") +\n      labs(\n        title = paste(\"Top Reasons for\", input$ctype, \"in\", input$boro),\n        x = \"Number of Complaints\",\n        y = \"Descriptor\"\n      ) +\n      coord_flip()\n  })\n}\n\nshinyApp(ui, server)",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>311</span>"
+    ]
+  },
+  {
+    "objectID": "311.html#based-on-the-most-recent-10000-nyc-311-complaints",
+    "href": "311.html#based-on-the-most-recent-10000-nyc-311-complaints",
+    "title": "10  311",
+    "section": "10.5 Based on the most recent 10,000 NYC 311 complaints:",
+    "text": "10.5 Based on the most recent 10,000 NYC 311 complaints:\n\nBronx (2,541 total complaints) has the most complaints about noise.\nBrooklyn (2,681) has the most complaints about illegal parking.\nManhattan (2,077) has the most complaints about noise.\nQueens (2,412) has most complaints about illegal parking.\nStaten Island (284) has most complaints about illegal parking.\nUnspecified (5) is mostly taxi complaints.\n\nOverall, Brooklyn had the highest number of complaints compared to the other boroughs.\nMost complaint types have more specific reasons stored in the descriptor column. It is critical to know the exact reason why complaints are being made so that New York City can address the issues properly and serve our people.\nHere, we see the top 3 complaint types overall (heat/hot water, noise and parking violations), and then find the most common reasons associated with them.\n\n\n\n\n\n\nData limitation\n\n\n\nThis report uses a sample of 10,000 311 requests, not the full NYC 311 dataset. Because the API returns a limited number of records per request, the counts shown here reflect the sample pulled at the time of analysis. Patterns are still useful for exploring common issues, but exact totals may change across different samples or time windows.\n\n\n\ntop_types &lt;- data_311 %&gt;% \n  count(complaint_type, sort = TRUE) %&gt;% \n  slice_head(n = 3) %&gt;% \n  pull(complaint_type)\n\nknitr::kable(data.frame(Top_Complaint_Types = top_types))\n\n\n\nTable 10.2: Top three NYC 311 complaint types in the 10,000 request sample.\n\n\n\n\n\n\nTop_Complaint_Types\n\n\n\n\nIllegal Parking\n\n\nHEAT/HOT WATER\n\n\nNoise - Residential\n\n\n\n\n\n\n\n\n\ntop_reasons &lt;- data_311 %&gt;%\n  filter(complaint_type %in% top_types) %&gt;%\n  count(complaint_type, descriptor, sort = TRUE) %&gt;%\n  group_by(complaint_type) %&gt;%\n  slice_max(n, n = 5) %&gt;%\n  ungroup()\n\nknitr::kable(top_reasons)\n\n\n\nTable 10.3: Most common descriptors associated with the top three NYC 311 complaint types.\n\n\n\n\n\n\ncomplaint_type\ndescriptor\nn\n\n\n\n\nHEAT/HOT WATER\nENTIRE BUILDING\n830\n\n\nHEAT/HOT WATER\nAPARTMENT ONLY\n445\n\n\nIllegal Parking\nBlocked Hydrant\n523\n\n\nIllegal Parking\nPosted Parking Sign Violation\n402\n\n\nIllegal Parking\nBlocked Sidewalk\n249\n\n\nIllegal Parking\nDouble Parked Blocking Traffic\n118\n\n\nIllegal Parking\nBlocked Crosswalk\n112\n\n\nNoise - Residential\nBanging/Pounding\n623\n\n\nNoise - Residential\nLoud Music/Party\n334\n\n\nNoise - Residential\nLoud Talking\n68\n\n\nNoise - Residential\nLoud Television\n23\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigure 10.2: Most common reasons associated with the three most frequent NYC 311 complaint types.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>311</span>"
+    ]
+  },
+  {
+    "objectID": "311.html#we-can-see-that",
+    "href": "311.html#we-can-see-that",
+    "title": "10  311",
+    "section": "10.6 We can see that:",
+    "text": "10.6 We can see that:\n\nFor heat and hot water complaints, the majority of issues were being reported for an entire building, rather than a single residence, showing widespread service outages need to be addressed.\nFor illegal parking complaints, most were related to blocked fire hydrants.\nFor noise complaints, most were residential complaints reporting loud music from parties.\n\nThis not only show how many complaints there are across New York City, but starts to answer the questions: What are people complaining about, and how can we address these issues?\nThis knowledge can help us put programs into place to help provide NYC residents with the help they need to improve quality of life.",
+    "crumbs": [
+      "<span class='chapter-number'>10</span>  <span class='chapter-title'>311</span>"
+    ]
+  }
+]

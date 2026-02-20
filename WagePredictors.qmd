@@ -1,0 +1,245 @@
+---
+title: "WagePredictors"
+---
+
+## Introduction
+
+This analysis examines whether demographic characteristics, age, marital status, employment, and health variables can predict whether someone earns a comparatively higher or lower wage. A binary wage outcome was created based on the median wage. Classical statistical tests (t-tests, ANOVA, and chi-square) and a logistic regression model were used to identify meaningful predictors of income category.
+
+::: callout-note
+This chapter demonstrates combining classical hypothesis testing with predictive modeling (logistic regression) to examine wage differences.
+:::
+```{r}
+#| label: setup-libraries
+#| include: false
+
+library(tidyverse)
+library(ISLR)
+library(caTools)
+library(caret)
+library(pROC)
+library(DescTools)
+library(knitr)
+library(kableExtra)
+```
+
+## Data Preparation
+```{r}
+#| label: create-wage-category
+
+data("Wage")
+
+wage_median <- median(Wage$wage, na.rm = TRUE)
+
+Wage <- Wage %>%
+  mutate(
+    WageCategory = case_when(
+      wage > wage_median ~ "High",
+      wage < wage_median ~ "Low",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  filter(!is.na(WageCategory))
+
+Wage$WageCategory <- factor(Wage$WageCategory, levels = c("Low", "High"))
+
+```
+
+```{r}
+#| label: tbl-wage-category-count
+#| tbl-cap: "Number of observations classified as low versus high wage earners."
+
+table(Wage$WageCategory) %>%
+  as.data.frame() %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+## Cleaning Factor Variables
+```{r}
+#| label: clean-factors
+
+clean_factor <- function(x) {
+  x <- as.character(x)
+  x <- str_replace(x, "^[0-9]+\\.\\s*", "")
+  factor(x)
+}
+
+Wage <- Wage %>%
+  mutate(
+    race       = clean_factor(race),
+    education  = clean_factor(education),
+    jobclass   = clean_factor(jobclass),
+    health     = clean_factor(health),
+    health_ins = clean_factor(health_ins),
+    maritl     = clean_factor(maritl)
+  )
+
+```
+
+## Age Differences (T-Test)
+```{r}
+#| label: tbl-age-summary
+#| tbl-cap: "Mean age and standard deviation by wage category."
+
+Wage %>%
+  group_by(WageCategory) %>%
+  summarise(
+    mean_age = mean(age, na.rm = TRUE),
+    sd_age   = sd(age, na.rm = TRUE),
+    n        = n()
+  ) %>%
+  knitr::kable(digits = 2) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+```{r}
+#| label: age-ttest
+
+age_ttest <- t.test(age ~ WageCategory, data = Wage)
+age_ttest
+
+```
+## Interpretation
+A Welch two-sample t-test showed a significant difference in age between high and low wage earners, t(2724.7) = −11.14, p < .001. High earners were, on average, older than low earners, indicating a positive association between age and wage.
+
+## Education and Wage (Anova)
+```{r}
+#| label: tbl-education-anova
+#| tbl-cap: "ANOVA table examining the effect of education on wage."
+wage_edu_aov <- aov(wage ~ education, data = Wage)
+
+summary(wage_edu_aov)[[1]] %>%
+  as.data.frame() %>%
+  knitr::kable(digits = 2) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+## Interpretation
+The ANOVA showed a significant effect of education on wage, F(4, 2925) = 228.5, p < .001. Wages increased consistently with higher levels of education, suggesting that education is a strong predictor of income.
+
+## Marital Status and Wage (Chi-Square)
+```{r}
+#| label: tbl-wage-maritl
+#| tbl-cap: "Contingency table of wage category by marital status."
+
+wage_maritl_table <- table(Wage$WageCategory, Wage$maritl)
+
+wage_maritl_table %>%
+  as.data.frame.matrix() %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: maritl-chi-square
+
+chisq_wage_maritl <- chisq.test(wage_maritl_table)
+chisq_wage_maritl
+
+cramer_v <- CramerV(wage_maritl_table)
+cramer_v
+
+```
+
+## Interpretation
+The chi-square test showed a significant association between wage category and marital status, χ²(4) = 225.33, p < .001. Cramer’s V = 0.277 indicates a moderate association. Married individuals were more represented in the high-wage group, while never-married individuals were more represented in the low-wage group.
+
+## Train Test Split
+```{r}
+#| label: train-test-split
+
+set.seed(123)
+split_flag <- sample.split(Wage$WageCategory, SplitRatio = 0.7)
+
+train_data <- subset(Wage, split_flag == TRUE)
+test_data  <- subset(Wage, split_flag == FALSE)
+
+```
+
+## Logistic Regression Model 
+```{r}
+#| label: logistic-model
+
+logit_model <- glm(
+  WageCategory ~ age + education + jobclass + maritl + health + health_ins,
+  data = train_data,
+  family = binomial
+)
+
+summary(logit_model)
+
+odds_ratios <- exp(coef(logit_model))
+odds_ratios
+
+```
+
+## Generate Predictions
+```{r}
+#| label: generate-predictions
+test_probs <- predict(logit_model, newdata = test_data, type = "response")
+
+test_pred_class <- ifelse(test_probs > 0.5, "High", "Low")
+test_pred_class <- factor(test_pred_class, levels = c("Low", "High"))
+
+conf_mat <- caret::confusionMatrix(
+  data      = test_pred_class,
+  reference = test_data$WageCategory,
+  positive  = "High"
+)
+
+```
+
+## Model Performance
+```{r}
+#| label: tbl-confusion-matrix
+#| tbl-cap: "Confusion matrix for predicting high vs low wage."
+
+conf_mat$table %>%
+  as.data.frame.matrix() %>%
+  knitr::kable() %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+
+```
+
+## Checking for Accuracy
+```{r}
+#| label: tbl-model-accuracy
+#| tbl-cap: "Overall performance statistics for the logistic regression model."
+conf_mat$overall %>%
+  as.data.frame() %>%
+  knitr::kable(digits = 3) %>%
+  kableExtra::kable_styling(full_width = FALSE)
+
+```
+
+```{r}
+#| label: fig-roc-curve
+#| fig-cap: "ROC Curve for High vs Low Wage Classification."
+
+roc_obj <- roc(
+  response = test_data$WageCategory,
+  predictor = test_probs,
+  levels = c("Low", "High")
+)
+
+plot(roc_obj, main = "ROC Curve for WageCategory Model")
+
+```
+
+```{r}
+#| label: auc-value
+auc_value <- auc(roc_obj)
+auc_value
+
+```
+
+## Conclusion
+This analysis showed that high earners were older on average, and education had one of the strongest effects on wage. Income increased consistently with higher education levels. Married workers were more likely to be high earners, while never-married individuals were more often in the low-wage group.
+
+The logistic regression model confirmed these patterns. Education emerged as the strongest predictor of high wage status. Age, marital status, health, and health insurance also contributed positively to the likelihood of earning a higher wage. The model achieved approximately 71.7% accuracy on the test set, indicating solid predictive performance.
+
+Future analyses could incorporate additional life-course variables such as childhood socioeconomic status or family background to better understand long-term influences on adult income.
