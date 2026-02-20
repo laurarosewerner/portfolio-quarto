@@ -5853,6 +5853,9 @@
     }
   },
   "files": {
+    ".RData": {
+      "checksum": "a47b12ad70e1eb01746b1e29e64c5741"
+    },
     "_book/311.html": {
       "checksum": "c1ab55984465e4e7c65e990ef2ed8ecd"
     },
